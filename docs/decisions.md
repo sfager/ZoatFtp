@@ -26,17 +26,17 @@ Add an entry when:
 
 ## Entries
 
-## 0017: vsftpd test image moves from Alpine to Debian
+## 0017: Server test containers run under `docker --init`; vsftpd image on Debian
 
 - **Date:** 2026-12-23
 - **Phase:** 2
 - **Status:** Accepted
 
-**Context:** The first CI run of the integration job (GitHub, ubuntu amd64) failed every vsftpd test after the first two. The new container diagnostics showed the Alpine vsftpd container had exited with code 139 (SIGSEGV). It ran cleanly on arm64 Docker Desktop, so the crash only showed on CI. Pure-FTPd, including all 1 GiB round trips and active mode, passed on the same runner.
+**Context:** The first CI run of the integration job (GitHub, ubuntu amd64) failed every vsftpd test after the first two. The new container diagnostics showed the vsftpd container had exited with code 139 (SIGSEGV) after its second client session. It ran cleanly on arm64 Docker Desktop. Pure-FTPd, including all 1 GiB round trips and active mode, passed on the same runner. Moving vsftpd from Alpine to Debian did not change the crash; running the server under Docker's init process (`HostConfig.Init`) instead of as PID 1 did, and the job passed (186 tests).
 
-**Decision:** `Docker/vsftpd` now builds on `debian:bookworm-slim` with Debian's vsftpd 3.0.3, as Pure-FTPd already does (decision 0010). Container logs, process list and exit code are written to `ZOATFTP_LOG_DIR` at teardown, and CI prints and uploads them when the job fails.
+**Decision:** Every server container is created with `Init = true`. The vsftpd image stays on Debian bookworm (3.0.3), as Pure-FTPd already is, so the two servers use the same base. The root cause of the segfault (vsftpd as PID 1 on the runner's kernel) was not investigated further. Container logs, process list and exit code are written to `ZOATFTP_LOG_DIR` at teardown, and CI prints and uploads them when the job fails.
 
-**Consequences:** Debian's vsftpd does not advertise `UTF8` or `MFMT`, so the tests that need them are skipped for it. They still run against Pure-FTPd only where it advertises them. Decision 0010's "Alpine 3.22 for vsftpd" is superseded.
+**Consequences:** Debian's vsftpd does not advertise `UTF8` or `MFMT`, so the tests that need them are skipped for it. Decision 0010's "Alpine 3.22 for vsftpd" is superseded.
 
 ## 0016: Client disposal waits for the gate for a bounded time
 
