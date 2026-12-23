@@ -2,7 +2,7 @@
 
 .NET 10 client library for FTP, FTPS and SFTP behind one async API.
 
-**Current phase: 0 (Scaffold and abstractions). Status: not started.**
+**Current phase: 1 (FTP control channel). Status: not started. Phase 0 accepted 2026-12-23.**
 Update this line when Stephen accepts a phase.
 
 ## Where things are
