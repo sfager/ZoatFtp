@@ -2,7 +2,7 @@
 
 .NET 10 client library for FTP, FTPS and SFTP behind one async API.
 
-**Current phase: 1 (FTP control channel). Status: in progress (unit-tested part committed; integration tests against vsftpd and Pure-FTPd pending). Phase 0 accepted 2026-12-23.**
+**Current phase: 1 (FTP control channel). Status: acceptance criteria met on macOS, awaiting Stephen's approval. Phase 0 accepted 2026-12-23.**
 Update this line when Stephen accepts a phase.
 
 ## Where things are

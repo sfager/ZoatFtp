@@ -26,6 +26,18 @@ Add an entry when:
 
 ## Entries
 
+## 0010: Integration test servers and images
+
+- **Date:** 2026-12-23
+- **Phase:** 1
+- **Status:** Accepted
+
+**Context:** Phase 1 needs vsftpd, Pure-FTPd and a SOCKS5 proxy in Docker, on Apple silicon and on CI. The guide names Testcontainers but no images.
+
+**Decision:** `tests/ZoatFtp.IntegrationTests` builds its own images from Dockerfiles in `Docker/`, so every image is multi-architecture and pinned: Alpine 3.22 for vsftpd and Dante, Debian bookworm for Pure-FTPd (Alpine's Pure-FTPd build answers `NOOP` and `FEAT` with 500). The Pure-FTPd container adds the `SYS_NICE`, `DAC_READ_SEARCH` and `SYS_RESOURCE` capabilities, which it keeps after dropping root. Dante runs without authentication on a private Docker network; the client reaches the FTP server by network alias through the proxy. Debian's Pure-FTPd has no charset options and does not advertise UTF8, so that one test is skipped for it. No data connections exist in Phase 1, so passive ports are not published.
+
+**Consequences:** RFC 1929 against a real proxy is not covered, only by the unit tests. Phase 2 must publish the passive port range for direct runs.
+
 ## 0009: Phase 1 scope boundaries
 
 - **Date:** 2026-12-23

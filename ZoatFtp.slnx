@@ -6,6 +6,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/ZoatFtp.Abstractions.Tests/ZoatFtp.Abstractions.Tests.csproj" />
     <Project Path="tests/ZoatFtp.Ftp.Tests/ZoatFtp.Ftp.Tests.csproj" />
+    <Project Path="tests/ZoatFtp.IntegrationTests/ZoatFtp.IntegrationTests.csproj" />
     <Project Path="tests/ZoatFtp.TestKit/ZoatFtp.TestKit.csproj" />
   </Folder>
 </Solution>
