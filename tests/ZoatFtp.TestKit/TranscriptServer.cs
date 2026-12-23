@@ -25,8 +25,11 @@ public sealed class TranscriptServer : IAsyncDisposable
     private readonly Task _run;
     private Exception? _trailingFailure;
 
-    private TranscriptServer(Transcript transcript, TimeSpan timeout, TimeProvider timeProvider)
+    private readonly IReadOnlyDictionary<string, string> _trailingReplies;
+
+    private TranscriptServer(Transcript transcript, TimeSpan timeout, TimeProvider timeProvider, IReadOnlyDictionary<string, string>? trailingReplies)
     {
+        _trailingReplies = trailingReplies ?? new Dictionary<string, string>();
         _listener = new TcpListener(IPAddress.Loopback, 0);
         _listener.Start(1);
         EndPoint = (IPEndPoint)_listener.LocalEndpoint;
@@ -47,15 +50,19 @@ public sealed class TranscriptServer : IAsyncDisposable
     /// <param name="transcript">The conversation.</param>
     /// <param name="timeout">Upper bound for the whole conversation; 30 s by default.</param>
     /// <param name="timeProvider">Clock for the timeout.</param>
-    public static TranscriptServer Start(Transcript transcript, TimeSpan? timeout = null, TimeProvider? timeProvider = null)
+    /// <param name="trailingReplies">
+    /// Client lines that are allowed after the transcript has ended, each with the reply to send (for example
+    /// <c>QUIT</c> with <c>221 Goodbye</c> when a test disposes its client). Any other trailing line is a mismatch.
+    /// </param>
+    public static TranscriptServer Start(Transcript transcript, TimeSpan? timeout = null, TimeProvider? timeProvider = null, IReadOnlyDictionary<string, string>? trailingReplies = null)
     {
         ArgumentNullException.ThrowIfNull(transcript);
-        return new TranscriptServer(transcript, timeout ?? DefaultTimeout, timeProvider ?? TimeProvider.System);
+        return new TranscriptServer(transcript, timeout ?? DefaultTimeout, timeProvider ?? TimeProvider.System, trailingReplies);
     }
 
     /// <summary>Starts a server from transcript text.</summary>
-    public static TranscriptServer Start(string transcript, TimeSpan? timeout = null, TimeProvider? timeProvider = null)
-        => Start(Transcript.Parse(transcript), timeout, timeProvider);
+    public static TranscriptServer Start(string transcript, TimeSpan? timeout = null, TimeProvider? timeProvider = null, IReadOnlyDictionary<string, string>? trailingReplies = null)
+        => Start(Transcript.Parse(transcript), timeout, timeProvider, trailingReplies);
 
     /// <summary>
     /// Stops the server. Throws <see cref="TranscriptMismatchException"/> if the client sent anything after the
@@ -86,6 +93,7 @@ public sealed class TranscriptServer : IAsyncDisposable
         {
             using var client = await _listener.AcceptTcpClientAsync(ct).ConfigureAwait(false);
             var stream = client.GetStream();
+            var encoding = Transcript.ParseEncoding("utf-8");
             var reader = new LineReader(stream);
 
             var index = 0;
@@ -95,11 +103,38 @@ public sealed class TranscriptServer : IAsyncDisposable
                 switch (step.Kind)
                 {
                     case TranscriptStepKind.ServerSends:
-                        await stream.WriteAsync(Encoding.UTF8.GetBytes(step.Text + "\r\n"), ct).ConfigureAwait(false);
+                        await stream.WriteAsync(encoding.GetBytes(step.Text + "\r\n"), ct).ConfigureAwait(false);
+                        break;
+
+                    case TranscriptStepKind.ServerSendsRaw:
+                        await stream.WriteAsync(Transcript.ParseHex(step.Text), ct).ConfigureAwait(false);
+                        break;
+
+                    case TranscriptStepKind.ServerSendsFragmented:
+                        foreach (var b in encoding.GetBytes(step.Text + "\r\n"))
+                        {
+                            await stream.WriteAsync(new[] { b }, ct).ConfigureAwait(false);
+                            await stream.FlushAsync(ct).ConfigureAwait(false);
+                        }
+
+                        break;
+
+                    case TranscriptStepKind.SetEncoding:
+                        encoding = Transcript.ParseEncoding(step.Text);
+                        break;
+
+                    case TranscriptStepKind.ClientSendsRaw:
+                        var expected = Transcript.ParseHex(step.Text);
+                        var actual = await reader.ReadExactAsync(expected.Length, ct).ConfigureAwait(false);
+                        if (actual is null || !actual.AsSpan().SequenceEqual(expected))
+                        {
+                            throw new TranscriptMismatchException($"Step {index}: expected client bytes {Convert.ToHexString(expected)} but received {(actual is null ? "end of stream" : Convert.ToHexString(actual))}.");
+                        }
+
                         break;
 
                     case TranscriptStepKind.ClientSends:
-                        var line = await reader.ReadLineAsync(ct).ConfigureAwait(false)
+                        var line = await reader.ReadLineAsync(encoding, ct).ConfigureAwait(false)
                             ?? throw new TranscriptMismatchException($"Step {index}: expected client line '{step.Text}' but the client disconnected.");
                         if (line != step.Text)
                         {
@@ -118,10 +153,15 @@ public sealed class TranscriptServer : IAsyncDisposable
             _completion.TrySetResult();
 
             // Anything the client sends after the transcript has ended is an unexpected command.
-            var extra = await reader.ReadLineAsync(ct).ConfigureAwait(false);
-            if (extra is not null)
+            while (await reader.ReadLineAsync(encoding, ct).ConfigureAwait(false) is { } extra)
             {
-                _trailingFailure = new TranscriptMismatchException($"Transcript ended but the client sent '{extra}'.");
+                if (!_trailingReplies.TryGetValue(extra, out var reply))
+                {
+                    _trailingFailure = new TranscriptMismatchException($"Transcript ended but the client sent '{extra}'.");
+                    break;
+                }
+
+                await stream.WriteAsync(encoding.GetBytes(reply + "\r\n"), ct).ConfigureAwait(false);
             }
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
@@ -141,7 +181,36 @@ public sealed class TranscriptServer : IAsyncDisposable
         private int _start;
         private int _end;
 
-        public async ValueTask<string?> ReadLineAsync(CancellationToken ct)
+        /// <summary>Reads exactly <paramref name="count"/> bytes, or null if the client disconnects first.</summary>
+        public async ValueTask<byte[]?> ReadExactAsync(int count, CancellationToken ct)
+        {
+            var result = new byte[count];
+            var filled = 0;
+            while (filled < count)
+            {
+                if (_end > _start)
+                {
+                    var take = Math.Min(count - filled, _end - _start);
+                    Buffer.BlockCopy(_buffer, _start, result, filled, take);
+                    _start += take;
+                    filled += take;
+                    continue;
+                }
+
+                _start = _end = 0;
+                var read = await stream.ReadAsync(_buffer.AsMemory(), ct).ConfigureAwait(false);
+                if (read == 0)
+                {
+                    return null;
+                }
+
+                _end = read;
+            }
+
+            return result;
+        }
+
+        public async ValueTask<string?> ReadLineAsync(Encoding encoding, CancellationToken ct)
         {
             while (true)
             {
@@ -154,7 +223,7 @@ public sealed class TranscriptServer : IAsyncDisposable
                         throw new TranscriptMismatchException("Client line was not terminated by CRLF.");
                     }
 
-                    var text = Encoding.UTF8.GetString(span[..(lf - 1)]);
+                    var text = encoding.GetString(span[..(lf - 1)]);
                     _start += lf + 1;
                     return text;
                 }

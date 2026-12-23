@@ -1,0 +1,55 @@
+#nullable enable
+ZoatFtp.Ftp.FtpClient
+ZoatFtp.Ftp.FtpClient.Capabilities.get -> ZoatFtp.ClientCapabilities
+ZoatFtp.Ftp.FtpClient.ConnectAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+ZoatFtp.Ftp.FtpClient.CreateDirectoryAsync(string! path, bool createParents = false, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+ZoatFtp.Ftp.FtpClient.DeleteDirectoryAsync(string! path, bool recursive = false, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+ZoatFtp.Ftp.FtpClient.DeleteFileAsync(string! path, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+ZoatFtp.Ftp.FtpClient.DisconnectAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+ZoatFtp.Ftp.FtpClient.DisposeAsync() -> System.Threading.Tasks.ValueTask
+ZoatFtp.Ftp.FtpClient.DownloadAsync(string! remotePath, System.IO.Stream! destination, ZoatFtp.TransferOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<ZoatFtp.TransferResult!>
+ZoatFtp.Ftp.FtpClient.ExistsAsync(string! path, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<bool>
+ZoatFtp.Ftp.FtpClient.FtpClient(ZoatFtp.Ftp.FtpClientOptions! options, Microsoft.Extensions.Logging.ILogger<ZoatFtp.Ftp.FtpClient!>? logger = null) -> void
+ZoatFtp.Ftp.FtpClient.GetFileSizeAsync(string! path, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<long>
+ZoatFtp.Ftp.FtpClient.GetItemAsync(string! path, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<ZoatFtp.RemoteItem?>
+ZoatFtp.Ftp.FtpClient.GetModifiedTimeAsync(string! path, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.DateTimeOffset>
+ZoatFtp.Ftp.FtpClient.GetWorkingDirectoryAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string!>
+ZoatFtp.Ftp.FtpClient.ListAsync(string! path, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<ZoatFtp.RemoteItem!>!
+ZoatFtp.Ftp.FtpClient.NoopAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+ZoatFtp.Ftp.FtpClient.OpenReadAsync(string! path, long offset = 0, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.IO.Stream!>
+ZoatFtp.Ftp.FtpClient.OpenWriteAsync(string! path, ZoatFtp.WriteMode mode = ZoatFtp.WriteMode.Create, long offset = 0, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.IO.Stream!>
+ZoatFtp.Ftp.FtpClient.Protocol.get -> ZoatFtp.TransferProtocol
+ZoatFtp.Ftp.FtpClient.RenameAsync(string! from, string! to, bool overwrite = false, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+ZoatFtp.Ftp.FtpClient.SetModifiedTimeAsync(string! path, System.DateTimeOffset time, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+ZoatFtp.Ftp.FtpClient.SetWorkingDirectoryAsync(string! path, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+ZoatFtp.Ftp.FtpClient.State.get -> ZoatFtp.ConnectionState
+ZoatFtp.Ftp.FtpClient.UploadAsync(System.IO.Stream! source, string! remotePath, ZoatFtp.TransferOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<ZoatFtp.TransferResult!>
+ZoatFtp.Ftp.FtpClientOptions
+ZoatFtp.Ftp.FtpClientOptions.Account.get -> string?
+ZoatFtp.Ftp.FtpClientOptions.Account.init -> void
+ZoatFtp.Ftp.FtpClientOptions.AllowMdtmWrite.get -> bool
+ZoatFtp.Ftp.FtpClientOptions.AllowMdtmWrite.init -> void
+ZoatFtp.Ftp.FtpClientOptions.Credentials.get -> ZoatFtp.Ftp.FtpCredentials!
+ZoatFtp.Ftp.FtpClientOptions.Credentials.init -> void
+ZoatFtp.Ftp.FtpClientOptions.EffectivePort.get -> int
+ZoatFtp.Ftp.FtpClientOptions.Encryption.get -> ZoatFtp.Ftp.FtpEncryption
+ZoatFtp.Ftp.FtpClientOptions.Encryption.init -> void
+ZoatFtp.Ftp.FtpClientOptions.FallbackEncoding.get -> System.Text.Encoding!
+ZoatFtp.Ftp.FtpClientOptions.FallbackEncoding.init -> void
+ZoatFtp.Ftp.FtpClientOptions.FtpClientOptions() -> void
+ZoatFtp.Ftp.FtpClientOptions.KeepAliveInterval.get -> System.TimeSpan
+ZoatFtp.Ftp.FtpClientOptions.KeepAliveInterval.init -> void
+ZoatFtp.Ftp.FtpClientOptions.SendHost.get -> string?
+ZoatFtp.Ftp.FtpClientOptions.SendHost.init -> void
+ZoatFtp.Ftp.FtpClientOptions.SuppressPlaintextWarning.get -> bool
+ZoatFtp.Ftp.FtpClientOptions.SuppressPlaintextWarning.init -> void
+ZoatFtp.Ftp.FtpCredentials
+ZoatFtp.Ftp.FtpCredentials.FtpCredentials(string! userName, System.Func<System.Threading.Tasks.ValueTask<string!>>! passwordProvider) -> void
+ZoatFtp.Ftp.FtpCredentials.FtpCredentials(string! userName, string! password) -> void
+ZoatFtp.Ftp.FtpCredentials.UserName.get -> string!
+ZoatFtp.Ftp.FtpEncryption
+ZoatFtp.Ftp.FtpEncryption.None = 0 -> ZoatFtp.Ftp.FtpEncryption
+const ZoatFtp.Ftp.FtpClientOptions.DefaultPort = 21 -> int
+override ZoatFtp.Ftp.FtpClientOptions.Validate() -> void
+override ZoatFtp.Ftp.FtpCredentials.ToString() -> string!
+static ZoatFtp.Ftp.FtpCredentials.Anonymous.get -> ZoatFtp.Ftp.FtpCredentials!

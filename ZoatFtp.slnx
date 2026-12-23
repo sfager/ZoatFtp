@@ -1,9 +1,11 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/ZoatFtp.Abstractions/ZoatFtp.Abstractions.csproj" />
+    <Project Path="src/ZoatFtp.Ftp/ZoatFtp.Ftp.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ZoatFtp.Abstractions.Tests/ZoatFtp.Abstractions.Tests.csproj" />
+    <Project Path="tests/ZoatFtp.Ftp.Tests/ZoatFtp.Ftp.Tests.csproj" />
     <Project Path="tests/ZoatFtp.TestKit/ZoatFtp.TestKit.csproj" />
   </Folder>
 </Solution>

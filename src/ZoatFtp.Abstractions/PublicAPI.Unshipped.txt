@@ -239,3 +239,9 @@ ZoatFtp.WriteMode.Overwrite = 1 -> ZoatFtp.WriteMode
 ZoatFtp.WriteMode.Resume = 3 -> ZoatFtp.WriteMode
 ~override ZoatFtp.TransferProgress.Equals(object obj) -> bool
 ~override ZoatFtp.TransferProgress.ToString() -> string
+ZoatFtp.Socks5Dialer
+ZoatFtp.Socks5Dialer.ConnectAsync(System.Net.DnsEndPoint! target, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.IO.Stream!>
+ZoatFtp.Socks5Dialer.Socks5Dialer(ZoatFtp.Socks5ProxyOptions! options, ZoatFtp.IConnectionDialer? proxyDialer = null) -> void
+ZoatFtp.TcpDialer
+ZoatFtp.TcpDialer.ConnectAsync(System.Net.DnsEndPoint! target, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.IO.Stream!>
+ZoatFtp.TcpDialer.TcpDialer() -> void

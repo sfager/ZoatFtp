@@ -26,6 +26,66 @@ Add an entry when:
 
 ## Entries
 
+## 0009: Phase 1 scope boundaries
+
+- **Date:** 2026-12-23
+- **Phase:** 1
+- **Status:** Accepted
+
+**Context:** `FtpClient` must implement `IFileTransferClient`, but listings and transfers need Phase 2 data connections. `RenameAsync(overwrite)` and recursive delete need to know whether a path is a directory.
+
+**Decision:** `FtpClient` implements the full interface now. `ListAsync`, `GetItemAsync`, `ExistsAsync`, `OpenReadAsync`, `OpenWriteAsync`, `DownloadAsync` and `UploadAsync` throw `NotSupportedException` until Phase 2, as does `DeleteDirectoryAsync(recursive: true)`. `RenameAsync(overwrite: true)` deletes the target only after `RNTO` fails with 550 and `SIZE` confirms a file; directory targets are not replaced until `MLST` exists. `GetFileSizeAsync`, `GetModifiedTimeAsync` and `NoopAsync` are public on `FtpClient` only, not on the common interface. `CreateDirectoryAsync(createParents)` probes with `CWD` and restores the working directory afterwards.
+
+**Consequences:** Phase 2 replaces the throwing members and the SIZE-only existence check.
+
+## 0008: SOCKS5 credential warning is logged by `FtpClient`
+
+- **Date:** 2026-12-23
+- **Phase:** 1
+- **Status:** Accepted
+
+**Context:** The guide puts `Socks5Dialer` in `ZoatFtp.Abstractions`, which has no dependencies, and also asks for a Warning when proxy credentials go to a non-loopback proxy. Abstractions has no logger.
+
+**Decision:** `FtpClient` logs the warning (event 1001) when it connects. Abstractions stays dependency-free. A `Socks5Dialer` is created per client, so `Local` DNS mode resolves each name once per session and reuses the address.
+
+**Consequences:** Every client package that uses a proxy repeats the check. If that grows, move it to a shared helper package.
+
+## 0007: No `System.IO.Pipelines` in Phase 1
+
+- **Date:** 2026-12-23
+- **Phase:** 1
+- **Status:** Accepted
+
+**Context:** "Performance and memory" says to read control lines with `System.IO.Pipelines`. That package is not on the guide's dependency list, and CLAUDE.md requires asking before adding one.
+
+**Decision:** `FtpControlConnection` frames lines with its own 8 KiB buffer over the stream, byte by byte, so it can strip Telnet IAC sequences and cap reply size. SOCKS5 reads use exact-length reads and no buffering. This keeps the stream state simple for the Phase 3 TLS upgrade (`BufferedByteCount` must be 0).
+
+**Consequences:** Ask Stephen before using Pipelines for SFTP packet reading in Phase 6.
+
+## 0006: Reply handling choices where the guide is ambiguous
+
+- **Date:** 2026-12-23
+- **Phase:** 1
+- **Status:** Accepted
+
+**Context:** The "Replies" section says 5xx maps to `FtpCommandException`; the Exceptions table says 550 and 450 raise `RemoteUnavailableException`, 530 and 532 after login raise `RemoteAccessDeniedException`. RFC 7151 §3.3 says what to do when `HOST` is refused.
+
+**Decision:** The Exceptions table wins: 550 gives `RemoteUnavailableException`, 450 the same with `IsTransient` true, 530 and 532 after login `RemoteAccessDeniedException`, 530 during login `AuthenticationFailedException`, 421 anywhere `ConnectionLostException`, and everything else `FtpCommandException`. For `HOST`, 500 or 502 means continue without it (RFC 7151 §3.3); any other error terminates. A timeout, a cancelled command or a protocol violation leaves the reply stream out of step, so the state becomes `Faulted`. Telnet negotiation in replies is stripped, not answered.
+
+**Consequences:** `RemoteNotFoundException` stays unused until Phase 2 can confirm absence with `MLST` or `SIZE`.
+
+## 0005: `FtpClientOptions` surface and test-only API tooling
+
+- **Date:** 2026-12-23
+- **Phase:** 1
+- **Status:** Accepted
+
+**Context:** The guide names `SendHost`, `FallbackEncoding`, `KeepAliveInterval`, `AllowMdtmWrite` and the S1 suppression flag but does not define the class. Stephen accepted the plan's recommendation on credentials.
+
+**Decision:** `FtpClientOptions : FileTransferClientOptions` adds `Credentials` (`FtpCredentials`: user name plus a fixed password or a `Func<ValueTask<string>>`, default anonymous), `Account`, `SendHost`, `FallbackEncoding` (Latin-1), `KeepAliveInterval` (60 s, a background `NOOP` timer on the injected `TimeProvider`), `Encryption` (only `None` until Phase 3), `SuppressPlaintextWarning` and `AllowMdtmWrite`. Added `Microsoft.Extensions.Logging.Abstractions` 10.0.16 (listed in the guide) and prepared `Testcontainers` 4.17.0 (listed in the guide's tooling). `scripts/update-public-api.sh` fills `PublicAPI.Unshipped.txt` from RS0016 diagnostics when `dotnet format` does not.
+
+**Consequences:** Phase 3 adds `Encryption` values and TLS options.
+
 
 ## 0004: Protocol-specific exceptions live in Abstractions
 
