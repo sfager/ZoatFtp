@@ -151,7 +151,7 @@ internal sealed class FtpServerEnvironment : IAsyncDisposable
 
             try
             {
-                var inside = await container.ExecAsync(["sh", "-c", "ps; netstat -ltn 2>&1 | head -20; echo --- vsftpd.log; tail -n 150 /var/log/vsftpd.log 2>&1"]).ConfigureAwait(false);
+                var inside = await container.ExecAsync(["sh", "-c", "ps; netstat -ltn 2>&1 | head -20; echo --- vsftpd.log; tail -n 150 /var/log/vsftpd/none 2>&1"]).ConfigureAwait(false);
                 text.AppendLine("--- processes and listening sockets (exec exit code " + inside.ExitCode + ") ---").AppendLine(inside.Stdout).AppendLine(inside.Stderr);
             }
             catch (Exception ex)
