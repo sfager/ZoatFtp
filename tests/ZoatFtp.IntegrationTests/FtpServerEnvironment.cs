@@ -137,7 +137,12 @@ internal sealed class FtpServerEnvironment : IAsyncDisposable
             try
             {
                 // 137 is SIGKILL (for example out of memory), 139 SIGSEGV, 159 SIGSYS (seccomp).
-                text.AppendLine("exit code (-1 or an error while still running): " + await container.GetExitCodeAsync().ConfigureAwait(false));
+                // GetExitCodeAsync waits for a running container to stop, so give it a few seconds and treat a timeout as "still running".
+                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                var exit = container.GetExitCodeAsync(timeout.Token);
+                text.AppendLine(await Task.WhenAny(exit, Task.Delay(TimeSpan.FromSeconds(5))).ConfigureAwait(false) == exit && exit.IsCompletedSuccessfully
+                    ? "exit code: " + exit.Result
+                    : "exit code: none within 5 s (the container is still running)");
             }
             catch (Exception ex)
             {
