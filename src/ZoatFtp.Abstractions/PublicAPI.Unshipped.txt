@@ -1,0 +1,241 @@
+#nullable enable
+abstract ZoatFtp.FileTransferException.IsTransient.get -> bool
+const ZoatFtp.SftpStatusException.ConnectionLost = 7 -> uint
+const ZoatFtp.SftpStatusException.NoConnection = 6 -> uint
+const ZoatFtp.TransferOptions.DefaultBufferSize = 131072 -> int
+override ZoatFtp.AuthenticationFailedException.IsTransient.get -> bool
+override ZoatFtp.ConnectionLostException.IsTransient.get -> bool
+override ZoatFtp.FtpCommandException.IsTransient.get -> bool
+override ZoatFtp.ProtocolViolationException.IsTransient.get -> bool
+override ZoatFtp.ProxyConnectionException.IsTransient.get -> bool
+override ZoatFtp.RemoteAccessDeniedException.IsTransient.get -> bool
+override ZoatFtp.RemoteItem.Equals(object? obj) -> bool
+override ZoatFtp.RemoteItem.GetHashCode() -> int
+override ZoatFtp.RemoteItem.ToString() -> string!
+override ZoatFtp.RemoteUnavailableException.IsTransient.get -> bool
+override ZoatFtp.SecurityNegotiationException.IsTransient.get -> bool
+override ZoatFtp.SftpStatusException.IsTransient.get -> bool
+override ZoatFtp.Socks5ProxyOptions.Equals(object? obj) -> bool
+override ZoatFtp.Socks5ProxyOptions.GetHashCode() -> int
+override ZoatFtp.Socks5ProxyOptions.ToString() -> string!
+override ZoatFtp.SshDisconnectedException.IsTransient.get -> bool
+override ZoatFtp.TransferIncompleteException.IsTransient.get -> bool
+override ZoatFtp.TransferOptions.Equals(object? obj) -> bool
+override ZoatFtp.TransferOptions.GetHashCode() -> int
+override ZoatFtp.TransferOptions.ToString() -> string!
+override ZoatFtp.TransferProgress.GetHashCode() -> int
+override ZoatFtp.TransferResult.Equals(object? obj) -> bool
+override ZoatFtp.TransferResult.GetHashCode() -> int
+override ZoatFtp.TransferResult.ToString() -> string!
+static ZoatFtp.RemoteItem.operator !=(ZoatFtp.RemoteItem? left, ZoatFtp.RemoteItem? right) -> bool
+static ZoatFtp.RemoteItem.operator ==(ZoatFtp.RemoteItem? left, ZoatFtp.RemoteItem? right) -> bool
+static ZoatFtp.RemotePath.Combine(params System.ReadOnlySpan<string!> paths) -> string!
+static ZoatFtp.RemotePath.Combine(string! path1, string! path2) -> string!
+static ZoatFtp.RemotePath.GetDirectoryName(string! path) -> string?
+static ZoatFtp.RemotePath.GetFileName(string! path) -> string!
+static ZoatFtp.RemotePath.IsRooted(string! path) -> bool
+static ZoatFtp.RemotePath.Normalize(string! path) -> string!
+static ZoatFtp.Socks5ProxyOptions.operator !=(ZoatFtp.Socks5ProxyOptions? left, ZoatFtp.Socks5ProxyOptions? right) -> bool
+static ZoatFtp.Socks5ProxyOptions.operator ==(ZoatFtp.Socks5ProxyOptions? left, ZoatFtp.Socks5ProxyOptions? right) -> bool
+static ZoatFtp.TransferOptions.operator !=(ZoatFtp.TransferOptions? left, ZoatFtp.TransferOptions? right) -> bool
+static ZoatFtp.TransferOptions.operator ==(ZoatFtp.TransferOptions? left, ZoatFtp.TransferOptions? right) -> bool
+static ZoatFtp.TransferProgress.operator !=(ZoatFtp.TransferProgress left, ZoatFtp.TransferProgress right) -> bool
+static ZoatFtp.TransferProgress.operator ==(ZoatFtp.TransferProgress left, ZoatFtp.TransferProgress right) -> bool
+static ZoatFtp.TransferResult.operator !=(ZoatFtp.TransferResult? left, ZoatFtp.TransferResult? right) -> bool
+static ZoatFtp.TransferResult.operator ==(ZoatFtp.TransferResult? left, ZoatFtp.TransferResult? right) -> bool
+virtual ZoatFtp.FileTransferClientOptions.Validate() -> void
+ZoatFtp.AuthenticationFailedException
+ZoatFtp.AuthenticationFailedException.AuthenticationFailedException(string! message, ZoatFtp.TransferProtocol? protocol = null, string? host = null, System.Exception? innerException = null) -> void
+ZoatFtp.ChecksumAlgorithm
+ZoatFtp.ChecksumAlgorithm.Crc32 = 0 -> ZoatFtp.ChecksumAlgorithm
+ZoatFtp.ChecksumAlgorithm.Md5 = 1 -> ZoatFtp.ChecksumAlgorithm
+ZoatFtp.ChecksumAlgorithm.Sha1 = 2 -> ZoatFtp.ChecksumAlgorithm
+ZoatFtp.ChecksumAlgorithm.Sha256 = 3 -> ZoatFtp.ChecksumAlgorithm
+ZoatFtp.ChecksumAlgorithm.Sha512 = 4 -> ZoatFtp.ChecksumAlgorithm
+ZoatFtp.ClientCapabilities
+ZoatFtp.ClientCapabilities.AtomicRename = 8 -> ZoatFtp.ClientCapabilities
+ZoatFtp.ClientCapabilities.Checksum = 16 -> ZoatFtp.ClientCapabilities
+ZoatFtp.ClientCapabilities.ConcurrentOperations = 64 -> ZoatFtp.ClientCapabilities
+ZoatFtp.ClientCapabilities.MachineListing = 2 -> ZoatFtp.ClientCapabilities
+ZoatFtp.ClientCapabilities.None = 0 -> ZoatFtp.ClientCapabilities
+ZoatFtp.ClientCapabilities.Resume = 1 -> ZoatFtp.ClientCapabilities
+ZoatFtp.ClientCapabilities.SetModifiedTime = 4 -> ZoatFtp.ClientCapabilities
+ZoatFtp.ClientCapabilities.Utf8Paths = 32 -> ZoatFtp.ClientCapabilities
+ZoatFtp.ConnectionLostException
+ZoatFtp.ConnectionLostException.ConnectionLostException(string! message, ZoatFtp.TransferProtocol? protocol = null, string? host = null, System.Exception? innerException = null) -> void
+ZoatFtp.ConnectionState
+ZoatFtp.ConnectionState.Connected = 2 -> ZoatFtp.ConnectionState
+ZoatFtp.ConnectionState.Connecting = 1 -> ZoatFtp.ConnectionState
+ZoatFtp.ConnectionState.Disconnected = 0 -> ZoatFtp.ConnectionState
+ZoatFtp.ConnectionState.Faulted = 3 -> ZoatFtp.ConnectionState
+ZoatFtp.FileTransferClientOptions
+ZoatFtp.FileTransferClientOptions.AbortTimeout.get -> System.TimeSpan
+ZoatFtp.FileTransferClientOptions.AbortTimeout.init -> void
+ZoatFtp.FileTransferClientOptions.ConnectTimeout.get -> System.TimeSpan
+ZoatFtp.FileTransferClientOptions.ConnectTimeout.init -> void
+ZoatFtp.FileTransferClientOptions.DataConnectTimeout.get -> System.TimeSpan
+ZoatFtp.FileTransferClientOptions.DataConnectTimeout.init -> void
+ZoatFtp.FileTransferClientOptions.DisconnectTimeout.get -> System.TimeSpan
+ZoatFtp.FileTransferClientOptions.DisconnectTimeout.init -> void
+ZoatFtp.FileTransferClientOptions.FileTransferClientOptions() -> void
+ZoatFtp.FileTransferClientOptions.Host.get -> string!
+ZoatFtp.FileTransferClientOptions.Host.init -> void
+ZoatFtp.FileTransferClientOptions.Port.get -> int
+ZoatFtp.FileTransferClientOptions.Port.init -> void
+ZoatFtp.FileTransferClientOptions.Proxy.get -> ZoatFtp.Socks5ProxyOptions?
+ZoatFtp.FileTransferClientOptions.Proxy.init -> void
+ZoatFtp.FileTransferClientOptions.ResponseTimeout.get -> System.TimeSpan
+ZoatFtp.FileTransferClientOptions.ResponseTimeout.init -> void
+ZoatFtp.FileTransferClientOptions.TimeProvider.get -> System.TimeProvider!
+ZoatFtp.FileTransferClientOptions.TimeProvider.init -> void
+ZoatFtp.FileTransferClientOptions.TransferStallTimeout.get -> System.TimeSpan
+ZoatFtp.FileTransferClientOptions.TransferStallTimeout.init -> void
+ZoatFtp.FileTransferException
+ZoatFtp.FileTransferException.FileTransferException(string! message, ZoatFtp.TransferProtocol? protocol, string? host, System.Exception? innerException) -> void
+ZoatFtp.FileTransferException.Host.get -> string?
+ZoatFtp.FileTransferException.Protocol.get -> ZoatFtp.TransferProtocol?
+ZoatFtp.FtpCommandException
+ZoatFtp.FtpCommandException.FtpCommandException(string! message, int replyCode, string? host = null, ZoatFtp.TransferProtocol protocol = ZoatFtp.TransferProtocol.Ftp, System.Exception? innerException = null) -> void
+ZoatFtp.FtpCommandException.ReplyCode.get -> int
+ZoatFtp.IConnectionDialer
+ZoatFtp.IConnectionDialer.ConnectAsync(System.Net.DnsEndPoint! target, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.IO.Stream!>
+ZoatFtp.IFileTransferClient
+ZoatFtp.IFileTransferClient.Capabilities.get -> ZoatFtp.ClientCapabilities
+ZoatFtp.IFileTransferClient.ConnectAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+ZoatFtp.IFileTransferClient.CreateDirectoryAsync(string! path, bool createParents = false, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+ZoatFtp.IFileTransferClient.DeleteDirectoryAsync(string! path, bool recursive = false, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+ZoatFtp.IFileTransferClient.DeleteFileAsync(string! path, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+ZoatFtp.IFileTransferClient.DisconnectAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+ZoatFtp.IFileTransferClient.DownloadAsync(string! remotePath, System.IO.Stream! destination, ZoatFtp.TransferOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<ZoatFtp.TransferResult!>
+ZoatFtp.IFileTransferClient.ExistsAsync(string! path, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<bool>
+ZoatFtp.IFileTransferClient.GetItemAsync(string! path, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<ZoatFtp.RemoteItem?>
+ZoatFtp.IFileTransferClient.GetWorkingDirectoryAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string!>
+ZoatFtp.IFileTransferClient.ListAsync(string! path, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<ZoatFtp.RemoteItem!>!
+ZoatFtp.IFileTransferClient.OpenReadAsync(string! path, long offset = 0, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.IO.Stream!>
+ZoatFtp.IFileTransferClient.OpenWriteAsync(string! path, ZoatFtp.WriteMode mode = ZoatFtp.WriteMode.Create, long offset = 0, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.IO.Stream!>
+ZoatFtp.IFileTransferClient.Protocol.get -> ZoatFtp.TransferProtocol
+ZoatFtp.IFileTransferClient.RenameAsync(string! from, string! to, bool overwrite = false, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+ZoatFtp.IFileTransferClient.SetModifiedTimeAsync(string! path, System.DateTimeOffset time, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+ZoatFtp.IFileTransferClient.SetWorkingDirectoryAsync(string! path, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+ZoatFtp.IFileTransferClient.State.get -> ZoatFtp.ConnectionState
+ZoatFtp.IFileTransferClient.UploadAsync(System.IO.Stream! source, string! remotePath, ZoatFtp.TransferOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<ZoatFtp.TransferResult!>
+ZoatFtp.ProtocolViolationException
+ZoatFtp.ProtocolViolationException.ProtocolViolationException(string! message, ZoatFtp.TransferProtocol? protocol = null, string? host = null, System.Exception? innerException = null) -> void
+ZoatFtp.ProxyConnectionException
+ZoatFtp.ProxyConnectionException.CredentialsRejected.get -> bool
+ZoatFtp.ProxyConnectionException.ProxyConnectionException(string! message, string! proxyHost, int replyCode, bool credentialsRejected = false, string? host = null, ZoatFtp.TransferProtocol? protocol = null, System.Exception? innerException = null) -> void
+ZoatFtp.ProxyConnectionException.ProxyHost.get -> string!
+ZoatFtp.ProxyConnectionException.ReplyCode.get -> int
+ZoatFtp.ProxyDnsMode
+ZoatFtp.ProxyDnsMode.Local = 1 -> ZoatFtp.ProxyDnsMode
+ZoatFtp.ProxyDnsMode.Remote = 0 -> ZoatFtp.ProxyDnsMode
+ZoatFtp.RemoteAccessDeniedException
+ZoatFtp.RemoteAccessDeniedException.RemoteAccessDeniedException(string! message, ZoatFtp.TransferProtocol? protocol = null, string? host = null, System.Exception? innerException = null) -> void
+ZoatFtp.RemoteItem
+ZoatFtp.RemoteItem.<Clone>$() -> ZoatFtp.RemoteItem!
+ZoatFtp.RemoteItem.Created.get -> System.DateTimeOffset?
+ZoatFtp.RemoteItem.Created.init -> void
+ZoatFtp.RemoteItem.Equals(ZoatFtp.RemoteItem? other) -> bool
+ZoatFtp.RemoteItem.FullPath.get -> string!
+ZoatFtp.RemoteItem.FullPath.init -> void
+ZoatFtp.RemoteItem.Group.get -> string?
+ZoatFtp.RemoteItem.Group.init -> void
+ZoatFtp.RemoteItem.Kind.get -> ZoatFtp.RemoteItemKind
+ZoatFtp.RemoteItem.Kind.init -> void
+ZoatFtp.RemoteItem.LinkTarget.get -> string?
+ZoatFtp.RemoteItem.LinkTarget.init -> void
+ZoatFtp.RemoteItem.Modified.get -> System.DateTimeOffset?
+ZoatFtp.RemoteItem.Modified.init -> void
+ZoatFtp.RemoteItem.Name.get -> string!
+ZoatFtp.RemoteItem.Name.init -> void
+ZoatFtp.RemoteItem.Owner.get -> string?
+ZoatFtp.RemoteItem.Owner.init -> void
+ZoatFtp.RemoteItem.Permissions.get -> System.IO.UnixFileMode?
+ZoatFtp.RemoteItem.Permissions.init -> void
+ZoatFtp.RemoteItem.RawListing.get -> string?
+ZoatFtp.RemoteItem.RawListing.init -> void
+ZoatFtp.RemoteItem.RemoteItem() -> void
+ZoatFtp.RemoteItem.Size.get -> long?
+ZoatFtp.RemoteItem.Size.init -> void
+ZoatFtp.RemoteItemKind
+ZoatFtp.RemoteItemKind.Directory = 1 -> ZoatFtp.RemoteItemKind
+ZoatFtp.RemoteItemKind.File = 0 -> ZoatFtp.RemoteItemKind
+ZoatFtp.RemoteItemKind.Other = 3 -> ZoatFtp.RemoteItemKind
+ZoatFtp.RemoteItemKind.SymbolicLink = 2 -> ZoatFtp.RemoteItemKind
+ZoatFtp.RemoteNotFoundException
+ZoatFtp.RemoteNotFoundException.RemoteNotFoundException(string! message, ZoatFtp.TransferProtocol? protocol = null, string? host = null, System.Exception? innerException = null) -> void
+ZoatFtp.RemotePath
+ZoatFtp.RemoteUnavailableException
+ZoatFtp.RemoteUnavailableException.RemoteUnavailableException(string! message, ZoatFtp.TransferProtocol? protocol = null, string? host = null, bool isTransient = false, System.Exception? innerException = null) -> void
+ZoatFtp.SecurityNegotiationException
+ZoatFtp.SecurityNegotiationException.SecurityNegotiationException(string! message, ZoatFtp.TransferProtocol? protocol = null, string? host = null, System.Exception? innerException = null) -> void
+ZoatFtp.SftpStatusException
+ZoatFtp.SftpStatusException.SftpStatusException(string! message, uint statusCode, string? host = null, System.Exception? innerException = null) -> void
+ZoatFtp.SftpStatusException.StatusCode.get -> uint
+ZoatFtp.Socks5ProxyOptions
+ZoatFtp.Socks5ProxyOptions.<Clone>$() -> ZoatFtp.Socks5ProxyOptions!
+ZoatFtp.Socks5ProxyOptions.Credentials.get -> System.Net.NetworkCredential?
+ZoatFtp.Socks5ProxyOptions.Credentials.init -> void
+ZoatFtp.Socks5ProxyOptions.Deconstruct(out string! Host, out int Port) -> void
+ZoatFtp.Socks5ProxyOptions.Dns.get -> ZoatFtp.ProxyDnsMode
+ZoatFtp.Socks5ProxyOptions.Dns.init -> void
+ZoatFtp.Socks5ProxyOptions.Equals(ZoatFtp.Socks5ProxyOptions? other) -> bool
+ZoatFtp.Socks5ProxyOptions.Host.get -> string!
+ZoatFtp.Socks5ProxyOptions.Host.init -> void
+ZoatFtp.Socks5ProxyOptions.Port.get -> int
+ZoatFtp.Socks5ProxyOptions.Port.init -> void
+ZoatFtp.Socks5ProxyOptions.Socks5ProxyOptions(string! Host, int Port = 1080) -> void
+ZoatFtp.SshDisconnectedException
+ZoatFtp.SshDisconnectedException.ReasonCode.get -> uint
+ZoatFtp.SshDisconnectedException.SshDisconnectedException(string! message, uint reasonCode, string? host = null, System.Exception? innerException = null) -> void
+ZoatFtp.TransferIncompleteException
+ZoatFtp.TransferIncompleteException.ActualBytes.get -> long
+ZoatFtp.TransferIncompleteException.ExpectedBytes.get -> long
+ZoatFtp.TransferIncompleteException.TransferIncompleteException(string! message, long expectedBytes, long actualBytes, ZoatFtp.TransferProtocol? protocol = null, string? host = null, System.Exception? innerException = null) -> void
+ZoatFtp.TransferOptions
+ZoatFtp.TransferOptions.<Clone>$() -> ZoatFtp.TransferOptions!
+ZoatFtp.TransferOptions.BufferSize.get -> int
+ZoatFtp.TransferOptions.BufferSize.init -> void
+ZoatFtp.TransferOptions.Equals(ZoatFtp.TransferOptions? other) -> bool
+ZoatFtp.TransferOptions.Progress.get -> System.IProgress<ZoatFtp.TransferProgress>?
+ZoatFtp.TransferOptions.Progress.init -> void
+ZoatFtp.TransferOptions.TransferOptions() -> void
+ZoatFtp.TransferOptions.Verify.get -> ZoatFtp.ChecksumAlgorithm?
+ZoatFtp.TransferOptions.Verify.init -> void
+ZoatFtp.TransferOptions.VerifySize.get -> bool
+ZoatFtp.TransferOptions.VerifySize.init -> void
+ZoatFtp.TransferProgress
+ZoatFtp.TransferProgress.BytesTransferred.get -> long
+ZoatFtp.TransferProgress.BytesTransferred.init -> void
+ZoatFtp.TransferProgress.Deconstruct(out long BytesTransferred, out long? TotalBytes) -> void
+ZoatFtp.TransferProgress.Equals(ZoatFtp.TransferProgress other) -> bool
+ZoatFtp.TransferProgress.TotalBytes.get -> long?
+ZoatFtp.TransferProgress.TotalBytes.init -> void
+ZoatFtp.TransferProgress.TransferProgress() -> void
+ZoatFtp.TransferProgress.TransferProgress(long BytesTransferred, long? TotalBytes) -> void
+ZoatFtp.TransferProtocol
+ZoatFtp.TransferProtocol.Ftp = 0 -> ZoatFtp.TransferProtocol
+ZoatFtp.TransferProtocol.Ftps = 1 -> ZoatFtp.TransferProtocol
+ZoatFtp.TransferProtocol.Sftp = 2 -> ZoatFtp.TransferProtocol
+ZoatFtp.TransferResult
+ZoatFtp.TransferResult.<Clone>$() -> ZoatFtp.TransferResult!
+ZoatFtp.TransferResult.BytesTransferred.get -> long
+ZoatFtp.TransferResult.BytesTransferred.init -> void
+ZoatFtp.TransferResult.Deconstruct(out long BytesTransferred, out System.TimeSpan Elapsed, out bool Resumed, out bool Verified) -> void
+ZoatFtp.TransferResult.Elapsed.get -> System.TimeSpan
+ZoatFtp.TransferResult.Elapsed.init -> void
+ZoatFtp.TransferResult.Equals(ZoatFtp.TransferResult? other) -> bool
+ZoatFtp.TransferResult.Resumed.get -> bool
+ZoatFtp.TransferResult.Resumed.init -> void
+ZoatFtp.TransferResult.TransferResult(long BytesTransferred, System.TimeSpan Elapsed, bool Resumed, bool Verified) -> void
+ZoatFtp.TransferResult.Verified.get -> bool
+ZoatFtp.TransferResult.Verified.init -> void
+ZoatFtp.ValidationException
+ZoatFtp.ValidationException.ValidationException(string! propertyName, string! message) -> void
+ZoatFtp.WriteMode
+ZoatFtp.WriteMode.Append = 2 -> ZoatFtp.WriteMode
+ZoatFtp.WriteMode.Create = 0 -> ZoatFtp.WriteMode
+ZoatFtp.WriteMode.Overwrite = 1 -> ZoatFtp.WriteMode
+ZoatFtp.WriteMode.Resume = 3 -> ZoatFtp.WriteMode
+~override ZoatFtp.TransferProgress.Equals(object obj) -> bool
+~override ZoatFtp.TransferProgress.ToString() -> string

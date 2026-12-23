@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>ZoatFtp</RootNamespace>
+    <Description>Common interface, models, options, exceptions and dialer contracts for the ZoatFtp FTP, FTPS and SFTP client library.</Description>
+    <PackageTags>ftp;ftps;sftp;async</PackageTags>
+  </PropertyGroup>
+</Project>
