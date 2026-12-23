@@ -65,6 +65,8 @@ internal sealed class FtpServerEnvironment : IAsyncDisposable
             .WithPortBinding(21, true)
             .WithCreateParameterModifier(parameters =>
             {
+                // Run the server under a minimal init (docker --init) instead of as PID 1.
+                parameters.HostConfig!.Init = true;
                 if (kind == FtpServerKind.PureFtpd)
                 {
                     // Pure-FTPd keeps these capabilities after dropping root and exits with
