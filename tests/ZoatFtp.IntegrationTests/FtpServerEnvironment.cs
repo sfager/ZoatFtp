@@ -128,14 +128,30 @@ internal sealed class FtpServerEnvironment : IAsyncDisposable
             {
                 var (stdout, stderr) = await container.GetLogsAsync().ConfigureAwait(false);
                 text.AppendLine(stdout).AppendLine(stderr);
+            }
+            catch (Exception ex)
+            {
+                text.AppendLine("(could not read the logs: " + ex.Message + ")");
+            }
 
-                // container.State is the state when Testcontainers last looked, so ask the process list and listening sockets directly.
+            try
+            {
+                // 137 is SIGKILL (for example out of memory), 139 SIGSEGV, 159 SIGSYS (seccomp).
+                text.AppendLine("exit code (-1 or an error while still running): " + await container.GetExitCodeAsync().ConfigureAwait(false));
+            }
+            catch (Exception ex)
+            {
+                text.AppendLine("(no exit code: " + ex.Message + ")");
+            }
+
+            try
+            {
                 var inside = await container.ExecAsync(["sh", "-c", "ps; netstat -ltn 2>&1 | head -20; echo --- vsftpd.log; tail -n 150 /var/log/vsftpd.log 2>&1"]).ConfigureAwait(false);
                 text.AppendLine("--- processes and listening sockets (exec exit code " + inside.ExitCode + ") ---").AppendLine(inside.Stdout).AppendLine(inside.Stderr);
             }
             catch (Exception ex)
             {
-                text.AppendLine("(could not read the logs: " + ex.Message + ")");
+                text.AppendLine("(the container cannot run commands, so it is not running: " + ex.Message + ")");
             }
         }
 
