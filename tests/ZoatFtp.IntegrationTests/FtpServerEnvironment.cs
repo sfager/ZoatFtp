@@ -128,6 +128,10 @@ internal sealed class FtpServerEnvironment : IAsyncDisposable
             {
                 var (stdout, stderr) = await container.GetLogsAsync().ConfigureAwait(false);
                 text.AppendLine(stdout).AppendLine(stderr);
+
+                // container.State is the state when Testcontainers last looked, so ask the process list and listening sockets directly.
+                var inside = await container.ExecAsync(["sh", "-c", "ps; netstat -ltn 2>&1 | head -20; echo --- vsftpd.log; tail -n 150 /var/log/vsftpd.log 2>&1"]).ConfigureAwait(false);
+                text.AppendLine("--- processes and listening sockets (exec exit code " + inside.ExitCode + ") ---").AppendLine(inside.Stdout).AppendLine(inside.Stderr);
             }
             catch (Exception ex)
             {
