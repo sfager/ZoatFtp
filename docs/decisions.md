@@ -26,6 +26,78 @@ Add an entry when:
 
 ## Entries
 
+## 0016: Client disposal waits for the gate for a bounded time
+
+- **Date:** 2026-12-23
+- **Phase:** 2
+- **Status:** Accepted
+
+**Context:** Open read and write streams and `ListAsync` enumerations hold the client's gate until disposed. A test that failed an assertion left a stream open, and `await using var client` then waited for the gate for ever.
+
+**Decision:** `DisposeAsync` waits at most `DisconnectTimeout` (measured with `TimeProvider`) for the gate, then closes the connection anyway.
+
+**Consequences:** Disposing a client with an abandoned stream takes up to `DisconnectTimeout` instead of hanging.
+
+## 0015: Download and upload do not resume; `Verify` is not supported yet
+
+- **Date:** 2026-12-23
+- **Phase:** 2
+- **Status:** Accepted
+
+**Context:** The guide's `TransferOptions` has a `Verify` checksum option, but `HASH` is not in the Phase 2 scope. RS0026/RS0027 (PublicApiAnalyzers) also forbid an overload whose optional parameters are not the longest, which ruled out `OpenReadAsync(path, offset, FtpTransferType)` next to `OpenReadAsync(path, offset)`.
+
+**Decision:** `DownloadAsync` and `UploadAsync` always copy a whole file; resuming uses `OpenReadAsync(path, offset)` and `OpenWriteAsync(..., WriteMode.Resume)`. Setting `TransferOptions.Verify` throws `NotSupportedException` until `HASH` is added. ASCII transfers are separate methods, `OpenAsciiReadAsync` and `OpenAsciiWriteAsync`. `VerifySize` is implemented.
+
+**Consequences:** Callers who want resume with progress write the copy loop over the streams.
+
+## 0014: Data connections dial the control host name through the dialer
+
+- **Date:** 2026-12-23
+- **Phase:** 2
+- **Status:** Accepted
+
+**Context:** A passive reply gives only a port (`EPSV`) or an address that S9 says to ignore (`PASV`). With a SOCKS5 proxy the client cannot know the proxy's view of the server's address, so it cannot use the control socket's peer address.
+
+**Decision:** The data connection dials `options.Host` and the reply's port through `IConnectionDialer`, for direct and proxied runs alike. `PassiveAddressPolicy.UseReplyAddress` opts in to the address in a `PASV` reply.
+
+**Consequences:** There is no DNS pinning: a host name that resolves differently for the data connection could reach a different address. The guide's S9 check protects against a server-chosen address, not against DNS.
+
+## 0013: Active mode needs `ActiveAddress` and an opt-in peer list
+
+- **Date:** 2026-12-23
+- **Phase:** 2
+- **Status:** Accepted
+
+**Context:** `IConnectionDialer` returns a `Stream`, so the client cannot read the local address of the control socket for `PORT` and `EPRT`. The guide's S9 requires the data peer to be the control peer. That fails whenever NAT or Docker makes the server connect from another address; the integration run on Linux shows it (the container connects from its own address, not the published 127.0.0.1).
+
+**Decision:** Active modes require `FtpClientOptions.ActiveAddress`, and are rejected with a proxy. `ActiveAllowedPeers` is an opt-in list of extra addresses allowed to connect; it is empty by default, so S9 stays on. Each entry is logged as a warning (`ActivePeerAllowed`) at connect. A rejected peer is logged and ignored, and the listener keeps waiting until `DataConnectTimeout`. `PORT` rejects IPv6 addresses with a `ValidationException`.
+
+**Consequences:** The integration tests supply the container address in `ActiveAllowedPeers`. This is a test setup choice, not a weaker default.
+
+## 0012: ABOR sends NOOP only after the first reply
+
+- **Date:** 2026-12-23
+- **Phase:** 2
+- **Status:** Accepted
+
+**Context:** A `226` after `ABOR` is ambiguous: it may close the transfer that finished just before `ABOR` arrived, or answer `ABOR` itself (RFC 959 §4.1.3, §5.4). The first design sent `ABOR` and `NOOP` together, with `NOOP`'s `200` as the end marker. vsftpd discards a command that arrives with `ABOR`, so the `200` never came; the abort timed out after `AbortTimeout` in about one run in three (seen in the integration tests: `426`, `226`, then silence).
+
+**Decision:** Send `ABOR`, read the first reply, send `NOOP`, then read until `200` (at most four replies). If no `200` arrives within `AbortTimeout`, the control connection is faulted. The data socket is closed before `ABOR`. Cancelling a stream never faults the control connection by itself.
+
+**Consequences:** Pure-FTPd and vsftpd both resynchronize. The unit transcripts show the order.
+
+## 0011: Resolve relative `CreateDirectoryAsync` paths against the start directory
+
+- **Date:** 2026-12-23
+- **Phase:** 2
+- **Status:** Accepted
+
+**Context:** Creating `a/b` with `createParents` probes each segment with `CWD`. A successful probe changes the working directory, so the next relative probe looked in the wrong place (found by the shared contract test against both servers).
+
+**Decision:** Relative paths are combined with the start directory from `PWD` before probing, and the client returns to that directory afterwards.
+
+**Consequences:** `FtpClientTests.CreateDirectoryAsync_RelativePathWithExistingParent_*` covers it.
+
 ## 0010: Integration test servers and images
 
 - **Date:** 2026-12-23

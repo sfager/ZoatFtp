@@ -572,6 +572,29 @@ public class FtpClientTests
     }
 
     [Test]
+    public async Task CreateDirectoryAsync_RelativePathWithExistingParent_ResolvesEverySegmentAgainstTheStartDirectory()
+    {
+        await using var server = Start(Login + """
+
+            C: PWD
+            S: 257 "/home/bob" ok
+            C: CWD /home/bob/root
+            S: 250 exists
+            C: CWD /home/bob/root/a
+            S: 550 no such directory
+            C: MKD /home/bob/root/a
+            S: 257 "/home/bob/root/a" created
+            C: CWD /home/bob
+            S: 250 back
+            """);
+        await using var client = await ConnectedAsync(server);
+
+        await client.CreateDirectoryAsync("root/a", createParents: true);
+
+        Assert.That(client.State, Is.EqualTo(ConnectionState.Connected));
+    }
+
+    [Test]
     public async Task CreateDirectoryAsync_WithParents_CreatesMissingSegmentsAndRestoresDirectory()
     {
         await using var server = Start(Login + """

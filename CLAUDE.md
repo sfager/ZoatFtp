@@ -2,7 +2,7 @@
 
 .NET 10 client library for FTP, FTPS and SFTP behind one async API.
 
-**Current phase: 2 (FTP data connections and transfers). Status: not started. Phase 1 accepted 2026-12-23.**
+**Current phase: 2 (FTP data connections and transfers). Status: acceptance criteria checked on this machine, awaiting Stephen's approval. Phase 1 accepted 2026-12-23.**
 Update this line when Stephen accepts a phase.
 
 ## Where things are

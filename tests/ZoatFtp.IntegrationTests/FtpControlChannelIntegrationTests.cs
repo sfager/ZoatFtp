@@ -18,20 +18,7 @@ public class FtpControlChannelIntegrationTests(FtpServerKind kind, bool viaProxy
     private FtpClient _client = null!;
 
     [OneTimeSetUp]
-    public async Task StartServer()
-    {
-        using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(5));
-        _env = await FtpServerEnvironment.StartAsync(kind, viaProxy, cts.Token).ConfigureAwait(false);
-    }
-
-    [OneTimeTearDown]
-    public async Task StopServer()
-    {
-        if (_env is not null)
-        {
-            await _env.DisposeAsync().ConfigureAwait(false);
-        }
-    }
+    public async Task StartServer() => _env = await FtpServerEnvironments.GetAsync(kind, viaProxy).ConfigureAwait(false);
 
     [SetUp]
     public async Task Connect()

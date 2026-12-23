@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using System.Net;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 using DotNet.Testcontainers.Images;
@@ -9,6 +11,11 @@ namespace ZoatFtp.IntegrationTests;
 /// One FTP server container, plus a Dante SOCKS5 proxy on the same Docker network when <c>viaProxy</c> is set.
 /// The server home directory holds <c>seed.bin</c>: 1234 bytes, modified 2020-01-02 03:04:05 UTC.
 /// </summary>
+/// <remarks>
+/// Direct runs publish the server's passive port range on the same host ports, because an <c>EPSV</c> reply carries only a port.
+/// Runs through the proxy stay inside the Docker network, so the client dials the server by its network alias.
+/// Active mode needs the server to reach this machine, so the environment finds the address <c>host.docker.internal</c> has inside the container.
+/// </remarks>
 internal sealed class FtpServerEnvironment : IAsyncDisposable
 {
     public const string UserName = "ftpuser";
@@ -23,14 +30,15 @@ internal sealed class FtpServerEnvironment : IAsyncDisposable
     private readonly IContainer _server;
     private readonly IContainer? _proxy;
 
-    private FtpServerEnvironment(INetwork network, IContainer server, IContainer? proxy)
+    private FtpServerEnvironment(INetwork network, IContainer server, IContainer? proxy, IPAddress hostAddressFromServer)
     {
         _network = network;
         _server = server;
         _proxy = proxy;
+        HostAddressFromServer = hostAddressFromServer;
     }
 
-    /// <summary>Host and port the client dials for the FTP server (directly or as the SOCKS5 target).</summary>
+    /// <summary>Host the client dials for the FTP server (directly or as the SOCKS5 target).</summary>
     public string FtpHost => _proxy is null ? _server.Hostname : FtpAlias;
 
     public int FtpPort => _proxy is null ? _server.GetMappedPublicPort(21) : 21;
@@ -38,14 +46,22 @@ internal sealed class FtpServerEnvironment : IAsyncDisposable
     /// <summary>The SOCKS5 proxy as seen from the test process, or null for direct connections.</summary>
     public Socks5ProxyOptions? Proxy => _proxy is null ? null : new Socks5ProxyOptions(_proxy.Hostname, _proxy.GetMappedPublicPort(1080));
 
+    /// <summary>The address of this machine as the server container sees it, for active-mode <c>PORT</c> and <c>EPRT</c>.</summary>
+    public IPAddress HostAddressFromServer { get; }
+
+    /// <summary>The server container's own address; on Linux, active-mode data connections arrive from it.</summary>
+    public IPAddress ServerAddress => IPAddress.Parse(_server.IpAddress);
+
     public static async Task<FtpServerEnvironment> StartAsync(FtpServerKind kind, bool viaProxy, CancellationToken ct)
     {
         var network = new NetworkBuilder().Build();
         await network.CreateAsync(ct).ConfigureAwait(false);
 
-        var server = new ContainerBuilder(await BuildImageAsync(kind.ToString().ToLowerInvariant(), ct).ConfigureAwait(false))
+        var passiveStart = kind == FtpServerKind.Vsftpd ? 31000 : 31100;
+        var builder = new ContainerBuilder(await BuildImageAsync(kind.ToString().ToLowerInvariant(), ct).ConfigureAwait(false))
             .WithNetwork(network)
             .WithNetworkAliases(FtpAlias)
+            .WithExtraHost("host.docker.internal", "host-gateway")
             .WithPortBinding(21, true)
             .WithCreateParameterModifier(parameters =>
             {
@@ -56,8 +72,16 @@ internal sealed class FtpServerEnvironment : IAsyncDisposable
                     parameters.HostConfig!.CapAdd = ["SYS_NICE", "DAC_READ_SEARCH", "SYS_RESOURCE"];
                 }
             })
-            .WithWaitStrategy(Wait.ForUnixContainer().UntilInternalTcpPortIsAvailable(21))
-            .Build();
+            .WithWaitStrategy(Wait.ForUnixContainer().UntilInternalTcpPortIsAvailable(21));
+        if (!viaProxy)
+        {
+            for (var port = passiveStart; port < passiveStart + 10; port++)
+            {
+                builder = builder.WithPortBinding(port, port);
+            }
+        }
+
+        var server = builder.Build();
         await server.StartAsync(ct).ConfigureAwait(false);
 
         IContainer? proxy = null;
@@ -71,7 +95,10 @@ internal sealed class FtpServerEnvironment : IAsyncDisposable
             await proxy.StartAsync(ct).ConfigureAwait(false);
         }
 
-        return new FtpServerEnvironment(network, server, proxy);
+        // Docker Desktop resolves host.docker.internal to an IPv6 address first; PORT needs IPv4, so ask for IPv4 explicitly.
+        var hosts = await server.ExecAsync(["getent", "ahostsv4", "host.docker.internal"], ct).ConfigureAwait(false);
+        var hostAddress = IPAddress.Parse(hosts.Stdout.Split(' ', '\n', StringSplitOptions.RemoveEmptyEntries)[0]);
+        return new FtpServerEnvironment(network, server, proxy, hostAddress);
     }
 
     private static async Task<IImage> BuildImageAsync(string directory, CancellationToken ct)
@@ -95,4 +122,39 @@ internal sealed class FtpServerEnvironment : IAsyncDisposable
         await _server.DisposeAsync().ConfigureAwait(false);
         await _network.DisposeAsync().ConfigureAwait(false);
     }
+}
+
+/// <summary>Starts each environment once and shares it between fixtures; <see cref="IntegrationAssemblySetup"/> disposes them all.</summary>
+internal static class FtpServerEnvironments
+{
+    private static readonly ConcurrentDictionary<(FtpServerKind, bool), Lazy<Task<FtpServerEnvironment>>> Cache = new();
+
+    public static Task<FtpServerEnvironment> GetAsync(FtpServerKind kind, bool viaProxy) =>
+        Cache.GetOrAdd(
+            (kind, viaProxy),
+            key => new Lazy<Task<FtpServerEnvironment>>(async () =>
+            {
+                using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+                return await FtpServerEnvironment.StartAsync(key.Item1, key.Item2, cts.Token).ConfigureAwait(false);
+            })).Value;
+
+    public static async Task DisposeAllAsync()
+    {
+        foreach (var entry in Cache.Values)
+        {
+            if (entry.IsValueCreated && entry.Value.IsCompletedSuccessfully)
+            {
+                await entry.Value.Result.DisposeAsync().ConfigureAwait(false);
+            }
+        }
+
+        Cache.Clear();
+    }
+}
+
+[SetUpFixture]
+public class IntegrationAssemblySetup
+{
+    [OneTimeTearDown]
+    public async Task StopEnvironments() => await FtpServerEnvironments.DisposeAllAsync().ConfigureAwait(false);
 }

@@ -3,4 +3,8 @@
     <RootNamespace>ZoatFtp.TestKit</RootNamespace>
     <IsTestProject>false</IsTestProject>
   </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NUnit" />
+    <ProjectReference Include="../../src/ZoatFtp.Abstractions/ZoatFtp.Abstractions.csproj" />
+  </ItemGroup>
 </Project>

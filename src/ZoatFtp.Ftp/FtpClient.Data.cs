@@ -542,10 +542,15 @@ public sealed partial class FtpClient
             try
             {
                 await _control.SendCommandAsync("ABOR", timeout.Token).ConfigureAwait(false);
+
+                // The NOOP is sent only after the first reply to ABOR. A reply of 226 is ambiguous (the transfer may have
+                // finished just before ABOR arrived), so NOOP's 200 marks where the replies end. Sending NOOP together with
+                // ABOR is not safe: vsftpd discards a command that arrives with ABOR and the 200 never comes.
+                var first = await _control.ReadReplyAsync(_client._options.AbortTimeout, timeout.Token).ConfigureAwait(false);
                 await _control.SendCommandAsync("NOOP", timeout.Token).ConfigureAwait(false);
+                var reply = first;
                 for (var replies = 0; replies < 4; replies++)
                 {
-                    var reply = await _control.ReadReplyAsync(_client._options.AbortTimeout, timeout.Token).ConfigureAwait(false);
                     if (reply.Code == 200)
                     {
                         if (_ascii)
@@ -555,6 +560,8 @@ public sealed partial class FtpClient
 
                         return;
                     }
+
+                    reply = await _control.ReadReplyAsync(_client._options.AbortTimeout, timeout.Token).ConfigureAwait(false);
                 }
 
                 _control.MarkFaulted("the server did not acknowledge ABOR");

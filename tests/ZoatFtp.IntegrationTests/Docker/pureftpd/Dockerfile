@@ -9,4 +9,4 @@ RUN useradd -r -d /nonexistent -s /usr/sbin/nologin ftp \
  && touch -d "2020-01-02 03:04:05" /home/ftpuser/seed.bin \
  && chown -R ftpuser:ftpuser /home/ftpuser
 EXPOSE 21
-CMD ["pure-ftpd", "-l", "unix", "-A", "-E", "-p", "31100:31109"]
+CMD ["pure-ftpd", "-l", "unix", "-A", "-E", "-W", "-p", "31100:31109"]

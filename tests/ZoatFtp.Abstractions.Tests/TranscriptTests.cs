@@ -60,6 +60,47 @@ public class TranscriptTests
     }
 
     [Test]
+    public void Parse_PatternLine_ReturnsAPatternStep()
+    {
+        var transcript = Transcript.Parse("P: PORT (?<addr>[0-9,]+)\n");
+
+        Assert.That(transcript.Steps, Is.EqualTo(new[] { new TranscriptStep(TranscriptStepKind.ClientSendsPattern, "PORT (?<addr>[0-9,]+)") }));
+    }
+
+    [Test]
+    public async Task Server_PatternStep_MatchesAndCapturesNamedGroups()
+    {
+        await using var server = TranscriptServer.Start("S: 220 Ready\nP: PORT (?<addr>[0-9,]+)\nS: 200 OK\n", TestTimeout);
+        var (client, reader, stream) = await ConnectAsync(server);
+        using var _ = client;
+
+        await reader.ReadLineAsync();
+        await SendAsync(stream, "PORT 127,0,0,1,200,10\r\n");
+        var reply = await reader.ReadLineAsync();
+        var captured = await server.WaitForCaptureAsync("addr");
+        await server.Completion;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(reply, Is.EqualTo("200 OK"));
+            Assert.That(captured, Is.EqualTo("127,0,0,1,200,10"));
+        });
+    }
+
+    [Test]
+    public async Task Server_PatternStepThatDoesNotMatch_Faults()
+    {
+        await using var server = TranscriptServer.Start("S: 220 Ready\nP: PORT [0-9,]+\n", TestTimeout);
+        var (client, reader, stream) = await ConnectAsync(server);
+        using var _ = client;
+
+        await reader.ReadLineAsync();
+        await SendAsync(stream, "NOOP\r\n");
+
+        Assert.ThrowsAsync<TranscriptMismatchException>(async () => await server.Completion);
+    }
+
+    [Test]
     public async Task Server_MultiLineReply_SendsEveryLine()
     {
         await using var server = TranscriptServer.Start("S: 211-Features:\nS:  UTF8\nS: 211 End\n", TestTimeout);

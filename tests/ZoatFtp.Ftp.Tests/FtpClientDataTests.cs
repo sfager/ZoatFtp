@@ -279,7 +279,7 @@ public class FtpClientDataTests
     public async Task OpenReadAsync_DisposedBeforeTheEnd_SendsAborAndTheClientStaysUsable()
     {
         await using var data = DataEndpoint.Stalling("first chunk"u8.ToArray());
-        await using var server = Start($"{Login}\n{Epsv(data.Port)}\nC: RETR /f\nS: 150 Opening\nC: ABOR\nC: NOOP\nS: 426 Aborted\nS: 226 Abort successful\nS: 200 OK\nC: NOOP\nS: 200 OK");
+        await using var server = Start($"{Login}\n{Epsv(data.Port)}\nC: RETR /f\nS: 150 Opening\nC: ABOR\nS: 426 Aborted\nC: NOOP\nS: 226 Abort successful\nS: 200 OK\nC: NOOP\nS: 200 OK");
         await using var client = await ConnectedAsync(server);
         var stream = await client.OpenReadAsync("/f");
         var buffer = new byte[5];
@@ -295,7 +295,7 @@ public class FtpClientDataTests
     public async Task OpenReadAsync_ServerAnswersAborWithSingle226_StillResynchronizes()
     {
         await using var data = DataEndpoint.Stalling("x"u8.ToArray());
-        await using var server = Start($"{Login}\n{Epsv(data.Port)}\nC: RETR /f\nS: 150 Opening\nC: ABOR\nC: NOOP\nS: 226 Abort successful\nS: 200 OK\nC: NOOP\nS: 200 OK");
+        await using var server = Start($"{Login}\n{Epsv(data.Port)}\nC: RETR /f\nS: 150 Opening\nC: ABOR\nS: 226 Abort successful\nC: NOOP\nS: 200 OK\nC: NOOP\nS: 200 OK");
         await using var client = await ConnectedAsync(server);
         var stream = await client.OpenReadAsync("/f");
 
@@ -308,7 +308,7 @@ public class FtpClientDataTests
     public async Task OpenReadAsync_CancelledWhileReading_AbortsAndTheClientStaysUsable()
     {
         await using var data = DataEndpoint.Stalling([]);
-        await using var server = Start($"{Login}\n{Epsv(data.Port)}\nC: RETR /f\nS: 150 Opening\nC: ABOR\nC: NOOP\nS: 426 Aborted\nS: 226 Abort successful\nS: 200 OK\nC: NOOP\nS: 200 OK");
+        await using var server = Start($"{Login}\n{Epsv(data.Port)}\nC: RETR /f\nS: 150 Opening\nC: ABOR\nS: 426 Aborted\nC: NOOP\nS: 226 Abort successful\nS: 200 OK\nC: NOOP\nS: 200 OK");
         await using var client = await ConnectedAsync(server);
         var stream = await client.OpenReadAsync("/f");
         using var cts = new CancellationTokenSource();
@@ -327,7 +327,7 @@ public class FtpClientDataTests
     {
         var time = new FakeTimeProvider();
         await using var data = DataEndpoint.Stalling([]);
-        await using var server = Start($"{Login}\n{Epsv(data.Port)}\nC: RETR /f\nS: 150 Opening\nC: ABOR\nC: NOOP");
+        await using var server = Start($"{Login}\n{Epsv(data.Port)}\nC: RETR /f\nS: 150 Opening\nC: ABOR");
         await using var client = await ConnectedAsync(server, b => b.Time = time);
         var stream = await client.OpenReadAsync("/f");
 
@@ -343,7 +343,7 @@ public class FtpClientDataTests
     {
         var time = new FakeTimeProvider();
         await using var data = DataEndpoint.Stalling([]);
-        await using var server = Start($"{Login}\n{Epsv(data.Port)}\nC: RETR /f\nS: 150 Opening\nC: ABOR\nC: NOOP\nS: 426 Aborted\nS: 226 Abort successful\nS: 200 OK\nC: NOOP\nS: 200 OK");
+        await using var server = Start($"{Login}\n{Epsv(data.Port)}\nC: RETR /f\nS: 150 Opening\nC: ABOR\nS: 426 Aborted\nC: NOOP\nS: 226 Abort successful\nS: 200 OK\nC: NOOP\nS: 200 OK");
         await using var client = await ConnectedAsync(server, b => { b.Time = time; b.TransferStall = TimeSpan.FromSeconds(60); b.AbortTimeout = TimeSpan.FromDays(7); });
         var stream = await client.OpenReadAsync("/f");
 
@@ -697,7 +697,7 @@ public class FtpClientDataTests
     {
         var listing = string.Concat(Enumerable.Range(0, 200).Select(i => $"type=file;size={i}; f{i}\r\n"));
         await using var data = DataEndpoint.Stalling(Encoding.UTF8.GetBytes(listing));
-        await using var server = Start($"{Login}\n{Epsv(data.Port)}\nC: MLSD /d\nS: 150 Listing\nC: ABOR\nC: NOOP\nS: 426 Aborted\nS: 226 Abort successful\nS: 200 OK\nC: NOOP\nS: 200 OK");
+        await using var server = Start($"{Login}\n{Epsv(data.Port)}\nC: MLSD /d\nS: 150 Listing\nC: ABOR\nS: 426 Aborted\nC: NOOP\nS: 226 Abort successful\nS: 200 OK\nC: NOOP\nS: 200 OK");
         await using var client = await ConnectedAsync(server);
 
         await foreach (var item in client.ListAsync("/d"))
@@ -712,7 +712,7 @@ public class FtpClientDataTests
     public async Task ListAsync_LineLongerThan64KiB_ThrowsProtocolViolation()
     {
         await using var data = DataEndpoint.Serving(new byte[70_000].Select(_ => (byte)'a').ToArray());
-        await using var server = Start($"{LoginNoMlst}\n{Epsv(data.Port)}\nC: LIST /d\nS: 150 Listing\nC: ABOR\nC: NOOP\nS: 426 Aborted\nS: 226 Abort successful\nS: 200 OK");
+        await using var server = Start($"{LoginNoMlst}\n{Epsv(data.Port)}\nC: LIST /d\nS: 150 Listing\nC: ABOR\nS: 426 Aborted\nC: NOOP\nS: 226 Abort successful\nS: 200 OK");
         await using var client = await ConnectedAsync(server);
 
         Assert.ThrowsAsync<ProtocolViolationException>(async () => await client.ListAsync("/d").ToListAsync());

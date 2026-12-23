@@ -116,6 +116,14 @@ public sealed partial class FtpClient : IFileTransferClient
             FtpLog.ProxyCredentialsWarning(_logger, proxy.Host);
         }
 
+        if (_options.IsActive)
+        {
+            foreach (var peer in _options.ActiveAllowedPeers)
+            {
+                FtpLog.ActivePeerAllowed(_logger, peer.ToString());
+            }
+        }
+
         FtpLog.Connecting(_logger, _options.Host, _options.EffectivePort);
         var stream = await _dialer.ConnectAsync(new DnsEndPoint(_options.Host, _options.EffectivePort), ct).ConfigureAwait(false);
         var connection = new FtpControlConnection(stream, _options, _logger, _options.FallbackEncoding);
@@ -528,12 +536,15 @@ public sealed partial class FtpClient : IFileTransferClient
     {
         var original = FtpPathQuoting.ParseQuotedPath(Expect(await c.ExecuteAsync("PWD", ct).ConfigureAwait(false), "PWD", 257).Text);
         var normalized = RemotePath.Normalize(path);
-        var current = RemotePath.IsRooted(normalized) ? "/" : string.Empty;
+
+        // Probing with CWD changes the working directory, so relative paths are resolved against the starting directory
+        // once, up front; otherwise a successful probe would shift where every later segment is looked up.
+        var current = RemotePath.IsRooted(normalized) ? "/" : original;
         try
         {
             foreach (var segment in normalized.Split('/', StringSplitOptions.RemoveEmptyEntries))
             {
-                current = current.Length == 0 ? segment : RemotePath.Combine(current, segment);
+                current = RemotePath.Combine(current, segment);
                 var probe = await c.ExecuteAsync("CWD " + current, ct).ConfigureAwait(false);
                 if (probe.Code is 250 or 200)
                 {
