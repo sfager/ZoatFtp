@@ -112,6 +112,32 @@ internal sealed class FtpServerEnvironment : IAsyncDisposable
         return image;
     }
 
+    /// <summary>Server and proxy container logs, for test output when something fails.</summary>
+    public async Task<string> GetLogsAsync()
+    {
+        var text = new System.Text.StringBuilder();
+        foreach (var (name, container) in new[] { ("ftp server", _server), ("socks5 proxy", _proxy) })
+        {
+            if (container is null)
+            {
+                continue;
+            }
+
+            text.AppendLine(string.Concat("--- ", name, " container ", container.Id[..12], ", state ", container.State.ToString(), " ---"));
+            try
+            {
+                var (stdout, stderr) = await container.GetLogsAsync().ConfigureAwait(false);
+                text.AppendLine(stdout).AppendLine(stderr);
+            }
+            catch (Exception ex)
+            {
+                text.AppendLine("(could not read the logs: " + ex.Message + ")");
+            }
+        }
+
+        return text.ToString();
+    }
+
     public async ValueTask DisposeAsync()
     {
         if (_proxy is not null)
@@ -140,10 +166,19 @@ internal static class FtpServerEnvironments
 
     public static async Task DisposeAllAsync()
     {
+        var index = 0;
         foreach (var entry in Cache.Values)
         {
             if (entry.IsValueCreated && entry.Value.IsCompletedSuccessfully)
             {
+                if (Environment.GetEnvironmentVariable("ZOATFTP_LOG_DIR") is { Length: > 0 } logDirectory)
+                {
+                    // The test logger does not show output from assembly teardown, so the logs go to files that CI prints and uploads.
+                    Directory.CreateDirectory(logDirectory);
+                    var logs = await entry.Value.Result.GetLogsAsync().ConfigureAwait(false);
+                    await File.WriteAllTextAsync(Path.Combine(logDirectory, $"containers-{++index}.log"), logs).ConfigureAwait(false);
+                }
+
                 await entry.Value.Result.DisposeAsync().ConfigureAwait(false);
             }
         }
