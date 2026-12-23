@@ -117,10 +117,13 @@ internal sealed class FtpControlConnection : IAsyncDisposable
     /// <summary>Reads one complete reply within <see cref="FileTransferClientOptions.ResponseTimeout"/>.</summary>
     /// <exception cref="ConnectionLostException">The server sent 421 or closed the connection.</exception>
     /// <exception cref="TimeoutException">No complete reply arrived in time.</exception>
-    public async ValueTask<FtpReply> ReadReplyAsync(CancellationToken ct)
+    public ValueTask<FtpReply> ReadReplyAsync(CancellationToken ct) => ReadReplyAsync(_options.ResponseTimeout, ct);
+
+    /// <summary>Reads one complete reply within <paramref name="timeout"/>.</summary>
+    public async ValueTask<FtpReply> ReadReplyAsync(TimeSpan timeout, CancellationToken ct)
     {
         ThrowIfFaulted();
-        var reply = await RunWithTimeoutAsync(_options.ResponseTimeout, ReadReplyCoreAsync, ct).ConfigureAwait(false);
+        var reply = await RunWithTimeoutAsync(timeout, ReadReplyCoreAsync, ct).ConfigureAwait(false);
         LastActivity = _timeProvider.GetTimestamp();
         if (reply.Code == 421)
         {

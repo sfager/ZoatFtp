@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text;
 
 namespace ZoatFtp.Ftp;
@@ -31,6 +32,30 @@ public sealed class FtpClientOptions : FileTransferClientOptions
 
     /// <summary>Allow the non-standard two-argument <c>MDTM</c> to set a modification time when the server lacks <c>MFMT</c>.</summary>
     public bool AllowMdtmWrite { get; init; }
+
+    /// <summary>How data connections are opened. Default <see cref="FtpDataConnectionMode.Auto"/>.</summary>
+    public FtpDataConnectionMode DataConnectionMode { get; init; } = FtpDataConnectionMode.Auto;
+
+    /// <summary>Whether to trust the address in a <c>PASV</c> reply. Default ignores it (RFC 2577 §3).</summary>
+    public PassiveAddressPolicy PassiveAddressPolicy { get; init; } = PassiveAddressPolicy.IgnoreReplyAddress;
+
+    /// <summary>Local ports to listen on in active mode; null lets the OS choose.</summary>
+    public FtpPortRange? ActivePortRange { get; init; }
+
+    /// <summary>
+    /// The address the server should connect back to in active mode. Required for the active modes, because the library
+    /// cannot tell which of this machine's addresses the server can reach.
+    /// </summary>
+    public IPAddress? ActiveAddress { get; init; }
+
+    /// <summary>
+    /// Extra source addresses accepted for active-mode data connections, besides the control server's own address.
+    /// Empty by default (RFC 2577 §4). Use it only when NAT or a container network changes the server's address.
+    /// </summary>
+    public IReadOnlyList<IPAddress> ActiveAllowedPeers { get; init; } = [];
+
+    /// <summary>Parsers tried before the built-in Unix and DOS parsers when a server has no <c>MLSD</c>.</summary>
+    public IReadOnlyList<IFtpListParser> CustomListParsers { get; init; } = [];
 
     /// <summary>The port to connect to: <see cref="FileTransferClientOptions.Port"/>, or 21 when that is 0.</summary>
     public int EffectivePort => Port == 0 ? DefaultPort : Port;
@@ -66,7 +91,52 @@ public sealed class FtpClientOptions : FileTransferClientOptions
         {
             throw new ValidationException(nameof(Encryption), "Unknown encryption mode.");
         }
+
+        if (!Enum.IsDefined(DataConnectionMode))
+        {
+            throw new ValidationException(nameof(DataConnectionMode), "Unknown data connection mode.");
+        }
+
+        if (!Enum.IsDefined(PassiveAddressPolicy))
+        {
+            throw new ValidationException(nameof(PassiveAddressPolicy), "Unknown passive address policy.");
+        }
+
+        if (IsActive)
+        {
+            if (Proxy is not null)
+            {
+                throw new ValidationException(nameof(DataConnectionMode), "Active mode cannot run through a SOCKS5 proxy, because it would need BIND.");
+            }
+
+            if (ActiveAddress is null)
+            {
+                throw new ValidationException(nameof(ActiveAddress), "ActiveAddress is required in active mode.");
+            }
+
+            if (DataConnectionMode == FtpDataConnectionMode.Active && ActiveAddress.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork)
+            {
+                throw new ValidationException(nameof(ActiveAddress), "PORT only carries IPv4 addresses; use ExtendedActive for IPv6.");
+            }
+        }
+
+        if (ActivePortRange is { } range && (range.Min is < 1 or > 65535 || range.Max is < 1 or > 65535 || range.Min > range.Max))
+        {
+            throw new ValidationException(nameof(ActivePortRange), "ActivePortRange must lie within 1 to 65535 and Min must not exceed Max.");
+        }
+
+        if (ActiveAllowedPeers is null)
+        {
+            throw new ValidationException(nameof(ActiveAllowedPeers), "ActiveAllowedPeers must not be null.");
+        }
+
+        if (CustomListParsers is null || CustomListParsers.Any(p => p is null))
+        {
+            throw new ValidationException(nameof(CustomListParsers), "CustomListParsers must not be null or contain null.");
+        }
     }
+
+    internal bool IsActive => DataConnectionMode is FtpDataConnectionMode.Active or FtpDataConnectionMode.ExtendedActive;
 
     private static void RejectLineBreaks(string? value, string property)
     {

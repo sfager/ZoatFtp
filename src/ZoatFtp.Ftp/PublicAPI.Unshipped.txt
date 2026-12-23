@@ -53,3 +53,51 @@ const ZoatFtp.Ftp.FtpClientOptions.DefaultPort = 21 -> int
 override ZoatFtp.Ftp.FtpClientOptions.Validate() -> void
 override ZoatFtp.Ftp.FtpCredentials.ToString() -> string!
 static ZoatFtp.Ftp.FtpCredentials.Anonymous.get -> ZoatFtp.Ftp.FtpCredentials!
+ZoatFtp.Ftp.DosListParser
+ZoatFtp.Ftp.DosListParser.DosListParser() -> void
+ZoatFtp.Ftp.DosListParser.TryParse(string! line, string! directory, System.DateTimeOffset now) -> ZoatFtp.RemoteItem?
+ZoatFtp.Ftp.FtpClient.OpenAsciiReadAsync(string! path, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.IO.Stream!>
+ZoatFtp.Ftp.FtpClient.OpenAsciiWriteAsync(string! path, ZoatFtp.WriteMode mode = ZoatFtp.WriteMode.Create, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.IO.Stream!>
+ZoatFtp.Ftp.FtpClientOptions.ActiveAddress.get -> System.Net.IPAddress?
+ZoatFtp.Ftp.FtpClientOptions.ActiveAddress.init -> void
+ZoatFtp.Ftp.FtpClientOptions.ActiveAllowedPeers.get -> System.Collections.Generic.IReadOnlyList<System.Net.IPAddress!>!
+ZoatFtp.Ftp.FtpClientOptions.ActiveAllowedPeers.init -> void
+ZoatFtp.Ftp.FtpClientOptions.ActivePortRange.get -> ZoatFtp.Ftp.FtpPortRange?
+ZoatFtp.Ftp.FtpClientOptions.ActivePortRange.init -> void
+ZoatFtp.Ftp.FtpClientOptions.CustomListParsers.get -> System.Collections.Generic.IReadOnlyList<ZoatFtp.Ftp.IFtpListParser!>!
+ZoatFtp.Ftp.FtpClientOptions.CustomListParsers.init -> void
+ZoatFtp.Ftp.FtpClientOptions.DataConnectionMode.get -> ZoatFtp.Ftp.FtpDataConnectionMode
+ZoatFtp.Ftp.FtpClientOptions.DataConnectionMode.init -> void
+ZoatFtp.Ftp.FtpClientOptions.PassiveAddressPolicy.get -> ZoatFtp.Ftp.PassiveAddressPolicy
+ZoatFtp.Ftp.FtpClientOptions.PassiveAddressPolicy.init -> void
+ZoatFtp.Ftp.FtpDataConnectionMode
+ZoatFtp.Ftp.FtpDataConnectionMode.Active = 4 -> ZoatFtp.Ftp.FtpDataConnectionMode
+ZoatFtp.Ftp.FtpDataConnectionMode.Auto = 0 -> ZoatFtp.Ftp.FtpDataConnectionMode
+ZoatFtp.Ftp.FtpDataConnectionMode.ExtendedActive = 3 -> ZoatFtp.Ftp.FtpDataConnectionMode
+ZoatFtp.Ftp.FtpDataConnectionMode.ExtendedPassive = 1 -> ZoatFtp.Ftp.FtpDataConnectionMode
+ZoatFtp.Ftp.FtpDataConnectionMode.Passive = 2 -> ZoatFtp.Ftp.FtpDataConnectionMode
+ZoatFtp.Ftp.FtpPortRange
+ZoatFtp.Ftp.FtpPortRange.Deconstruct(out int Min, out int Max) -> void
+ZoatFtp.Ftp.FtpPortRange.Equals(ZoatFtp.Ftp.FtpPortRange other) -> bool
+ZoatFtp.Ftp.FtpPortRange.FtpPortRange() -> void
+ZoatFtp.Ftp.FtpPortRange.FtpPortRange(int Min, int Max) -> void
+ZoatFtp.Ftp.FtpPortRange.Max.get -> int
+ZoatFtp.Ftp.FtpPortRange.Max.init -> void
+ZoatFtp.Ftp.FtpPortRange.Min.get -> int
+ZoatFtp.Ftp.FtpPortRange.Min.init -> void
+ZoatFtp.Ftp.FtpTransferType
+ZoatFtp.Ftp.FtpTransferType.Ascii = 1 -> ZoatFtp.Ftp.FtpTransferType
+ZoatFtp.Ftp.FtpTransferType.Binary = 0 -> ZoatFtp.Ftp.FtpTransferType
+ZoatFtp.Ftp.IFtpListParser
+ZoatFtp.Ftp.IFtpListParser.TryParse(string! line, string! directory, System.DateTimeOffset now) -> ZoatFtp.RemoteItem?
+ZoatFtp.Ftp.PassiveAddressPolicy
+ZoatFtp.Ftp.PassiveAddressPolicy.IgnoreReplyAddress = 0 -> ZoatFtp.Ftp.PassiveAddressPolicy
+ZoatFtp.Ftp.PassiveAddressPolicy.UseReplyAddress = 1 -> ZoatFtp.Ftp.PassiveAddressPolicy
+ZoatFtp.Ftp.UnixListParser
+ZoatFtp.Ftp.UnixListParser.TryParse(string! line, string! directory, System.DateTimeOffset now) -> ZoatFtp.RemoteItem?
+ZoatFtp.Ftp.UnixListParser.UnixListParser() -> void
+override ZoatFtp.Ftp.FtpPortRange.GetHashCode() -> int
+static ZoatFtp.Ftp.FtpPortRange.operator !=(ZoatFtp.Ftp.FtpPortRange left, ZoatFtp.Ftp.FtpPortRange right) -> bool
+static ZoatFtp.Ftp.FtpPortRange.operator ==(ZoatFtp.Ftp.FtpPortRange left, ZoatFtp.Ftp.FtpPortRange right) -> bool
+~override ZoatFtp.Ftp.FtpPortRange.Equals(object obj) -> bool
+~override ZoatFtp.Ftp.FtpPortRange.ToString() -> string

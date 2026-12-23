@@ -1,0 +1,5 @@
+# Hand-written in the format ProFTPD uses for LIST, including the "total" line GNU ls prints.
+total 12
+-rw-r--r--   1 ftpuser  ftpgroup     1234 Jan  2  2020 seed.bin
+drwxrwxr-x   2 ftpuser  ftpgroup     4096 Dec 22 06:35 incoming
+-rw-rw-r--   1 ftpuser  ftpgroup     5120 Nov  5 23:59 日本語.txt

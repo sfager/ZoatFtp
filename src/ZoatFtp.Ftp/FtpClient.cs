@@ -13,15 +13,14 @@ namespace ZoatFtp.Ftp;
 /// <remarks>
 /// RFC 959 as corrected by RFC 1123; RFC 2389 FEAT and OPTS; RFC 3659 SIZE and MDTM; RFC 7151 HOST;
 /// draft-somers-ftp-mfxx MFMT; RFC 2640 UTF-8. The client runs one command at a time (a <see cref="SemaphoreSlim"/>
-/// gate acquired with the caller's token). Phase 1 covers the control channel and metadata commands; listings and
-/// transfers need data connections and throw <see cref="NotSupportedException"/> until Phase 2.
+/// gate acquired with the caller's token). An open read or write stream, and an enumeration of <see cref="ListAsync"/>,
+/// holds the gate until it is disposed. Data connections follow RFC 959 §3.2 and RFC 2428; listings use RFC 3659 <c>MLSD</c>
+/// with a <c>LIST</c> fallback; cancelling a transfer sends <c>ABOR</c> (RFC 959 §4.1.3).
 /// After <see cref="ConnectionLostException"/>, a protocol violation, a timeout or a cancelled command the
 /// state is <see cref="ConnectionState.Faulted"/> and every call throws until <see cref="ConnectAsync"/> succeeds.
 /// </remarks>
-public sealed class FtpClient : IFileTransferClient
+public sealed partial class FtpClient : IFileTransferClient
 {
-    private const string NotYet = "FTP data connections arrive in Phase 2.";
-
     private readonly FtpClientOptions _options;
     private readonly ILogger _logger;
     private readonly IConnectionDialer _dialer;
@@ -272,7 +271,30 @@ public sealed class FtpClient : IFileTransferClient
             return;
         }
 
-        await _gate.WaitAsync().ConfigureAwait(false);
+        // A stream or listing the caller never disposed holds the gate. Disposal must not hang on it, so after
+        // DisconnectTimeout the connection is closed without a QUIT.
+        bool gateHeld;
+        using (var waitSource = new CancellationTokenSource(_options.DisconnectTimeout, _options.TimeProvider))
+        {
+            try
+            {
+                await _gate.WaitAsync(waitSource.Token).ConfigureAwait(false);
+                gateHeld = true;
+            }
+            catch (OperationCanceledException)
+            {
+                gateHeld = false;
+            }
+        }
+
+        if (!gateHeld)
+        {
+            _disposed = true;
+            await CloseConnectionAsync().ConfigureAwait(false);
+            SetState(ConnectionState.Disconnected);
+            return;
+        }
+
         try
         {
             if (_disposed)
@@ -336,6 +358,7 @@ public sealed class FtpClient : IFileTransferClient
         }
 
         _features = FtpFeatureSet.Empty;
+        _epsvUnsupported = false;
         Volatile.Write(ref _capabilities, 0);
     }
 
@@ -389,18 +412,24 @@ public sealed class FtpClient : IFileTransferClient
     }
 
     /// <inheritdoc/>
-    /// <remarks>Recursive deletion needs directory listings and arrives in Phase 2.</remarks>
+    /// <remarks>
+    /// Recursive deletion runs client-side: it lists each directory, deletes the files (and symbolic links, without following them),
+    /// recurses into subdirectories, and finishes with <c>RMD</c> (RFC 959 §4.1.3).
+    /// </remarks>
     public ValueTask DeleteDirectoryAsync(string path, bool recursive = false, CancellationToken ct = default)
     {
         RequireArgument(path);
-        if (recursive)
-        {
-            throw new NotSupportedException("Recursive directory deletion needs listings, which arrive in Phase 2.");
-        }
-
         return RunAsync("RMD", async (c, token) =>
         {
-            Expect(await c.ExecuteAsync("RMD " + path, token).ConfigureAwait(false), "RMD", 250);
+            if (recursive)
+            {
+                await DeleteTreeAsync(c, path, 0, token).ConfigureAwait(false);
+            }
+            else
+            {
+                Expect(await c.ExecuteAsync("RMD " + path, token).ConfigureAwait(false), "RMD", 250);
+            }
+
             return 0;
         }, ct).AsValueTask();
     }
@@ -408,7 +437,7 @@ public sealed class FtpClient : IFileTransferClient
     /// <inheritdoc/>
     /// <remarks>
     /// With <paramref name="overwrite"/>, an existing target is deleted only when <c>RNTO</c> fails with 550 and
-    /// <c>SIZE</c> confirms a file is there. Directory targets cannot be confirmed before Phase 2 and are not replaced.
+    /// <c>SIZE</c> confirms a file is there. Directory targets are never replaced.
     /// </remarks>
     public ValueTask RenameAsync(string from, string to, bool overwrite = false, CancellationToken ct = default)
     {
@@ -544,29 +573,6 @@ public sealed class FtpClient : IFileTransferClient
             ? value
             : null;
     }
-
-    // ---- Phase 2 ----
-
-    /// <inheritdoc/>
-    public IAsyncEnumerable<RemoteItem> ListAsync(string path, CancellationToken ct = default) => throw new NotSupportedException(NotYet);
-
-    /// <inheritdoc/>
-    public ValueTask<RemoteItem?> GetItemAsync(string path, CancellationToken ct = default) => throw new NotSupportedException(NotYet);
-
-    /// <inheritdoc/>
-    public ValueTask<bool> ExistsAsync(string path, CancellationToken ct = default) => throw new NotSupportedException(NotYet);
-
-    /// <inheritdoc/>
-    public ValueTask<Stream> OpenReadAsync(string path, long offset = 0, CancellationToken ct = default) => throw new NotSupportedException(NotYet);
-
-    /// <inheritdoc/>
-    public ValueTask<Stream> OpenWriteAsync(string path, WriteMode mode = WriteMode.Create, long offset = 0, CancellationToken ct = default) => throw new NotSupportedException(NotYet);
-
-    /// <inheritdoc/>
-    public ValueTask<TransferResult> DownloadAsync(string remotePath, Stream destination, TransferOptions? options = null, CancellationToken ct = default) => throw new NotSupportedException(NotYet);
-
-    /// <inheritdoc/>
-    public ValueTask<TransferResult> UploadAsync(Stream source, string remotePath, TransferOptions? options = null, CancellationToken ct = default) => throw new NotSupportedException(NotYet);
 
     // ---- plumbing ----
 

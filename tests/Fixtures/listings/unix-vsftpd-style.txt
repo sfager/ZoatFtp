@@ -1,0 +1,6 @@
+# Hand-written in the format vsftpd uses for LIST. Every data line must parse.
+-rw-r--r--    1 1000     1000         1234 Jan 02  2020 seed.bin
+drwxr-xr-x    2 1000     1000         4096 Dec 22 06:35 docs
+lrwxrwxrwx    1 0        0              11 Mar 03 12:00 latest -> release-1.2
+-rw-r--r--    1 ftp      ftp             0 Feb 29  2020 name with  two spaces.txt
+-rwxr-sr-t    1 root     wheel     1048576 Sep 30  1999 setuid-sticky

@@ -23,6 +23,9 @@ public enum TranscriptStepKind
 
     /// <summary>Switches the text encoding for later lines in both directions (<c>E: utf-8</c> or <c>E: latin1</c>).</summary>
     SetEncoding,
+
+    /// <summary>The client sends a line matching a regular expression; named groups are captured (<c>P: pattern</c>).</summary>
+    ClientSendsPattern,
 }
 
 /// <summary>One step of a transcript.</summary>
@@ -95,6 +98,10 @@ public sealed class Transcript
             {
                 steps.Add(new TranscriptStep(TranscriptStepKind.ServerSendsFragmented, trimmed[3..]));
             }
+            else if (trimmed.StartsWith("P: ", StringComparison.Ordinal))
+            {
+                steps.Add(new TranscriptStep(TranscriptStepKind.ClientSendsPattern, trimmed[3..]));
+            }
             else if (trimmed.StartsWith("E: ", StringComparison.Ordinal))
             {
                 steps.Add(new TranscriptStep(TranscriptStepKind.SetEncoding, trimmed[3..].Trim()));
@@ -105,7 +112,7 @@ public sealed class Transcript
             }
             else
             {
-                throw new FormatException($"Transcript line {lineNumber} must start with 'C: ', 'S: ', 'R: ', 'B: ', 'F: ', 'E: ' or be 'X: close': {line}");
+                throw new FormatException($"Transcript line {lineNumber} must start with 'C: ', 'S: ', 'R: ', 'B: ', 'F: ', 'P: ', 'E: ' or be 'X: close': {line}");
             }
         }
 

@@ -37,4 +37,13 @@ internal static partial class FtpLog
 
     [LoggerMessage(EventId = 1010, Level = LogLevel.Warning, Message = "Connection to {Host} is faulted: {Reason}")]
     public static partial void Faulted(ILogger logger, string host, string reason);
+
+    [LoggerMessage(EventId = 1011, Level = LogLevel.Warning, Message = "Refused an active-mode data connection from {Peer}, which is not the control server (RFC 2577 §4)")]
+    public static partial void DataPeerRejected(ILogger logger, string peer);
+
+    [LoggerMessage(EventId = 1012, Level = LogLevel.Debug, Message = "Unrecognized listing line: {Line}")]
+    public static partial void UnrecognizedListing(ILogger logger, string line);
+
+    [LoggerMessage(EventId = 1013, Level = LogLevel.Warning, Message = "Active-mode data connections from {Peer} are allowed by ActiveAllowedPeers although it is not the control server")]
+    public static partial void ActivePeerAllowed(ILogger logger, string peer);
 }

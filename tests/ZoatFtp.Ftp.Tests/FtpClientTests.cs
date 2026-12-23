@@ -610,15 +610,6 @@ public class FtpClientTests
     }
 
     [Test]
-    public async Task DeleteDirectoryAsync_Recursive_ThrowsNotSupportedUntilPhase2()
-    {
-        await using var server = Start(Login);
-        await using var client = await ConnectedAsync(server);
-
-        Assert.ThrowsAsync<NotSupportedException>(async () => await client.DeleteDirectoryAsync("old", recursive: true));
-    }
-
-    [Test]
     public async Task RenameAsync_Replies350Then250_Succeeds()
     {
         await using var server = Start(Login + "\nC: RNFR a.txt\nS: 350 Ready\nC: RNTO b.txt\nS: 250 Renamed\n");
@@ -903,21 +894,6 @@ public class FtpClientTests
         await using var client = await ConnectedAsync(server);
 
         Assert.ThrowsAsync<ArgumentException>(async () => await client.RenameAsync("a", "b\r\nDELE c"));
-    }
-
-    [Test]
-    public async Task DataMethods_BeforePhase2_ThrowNotSupported()
-    {
-        await using var server = Start(Login);
-        await using var client = await ConnectedAsync(server);
-
-        Assert.Multiple(() =>
-        {
-            Assert.Throws<NotSupportedException>(() => client.ListAsync("/"));
-            Assert.ThrowsAsync<NotSupportedException>(async () => await client.OpenReadAsync("/f"));
-            Assert.ThrowsAsync<NotSupportedException>(async () => await client.UploadAsync(Stream.Null, "/f"));
-            Assert.ThrowsAsync<NotSupportedException>(async () => await client.ExistsAsync("/f"));
-        });
     }
 
     // ---- disconnect and keep-alive ----

@@ -37,6 +37,17 @@ public sealed class TranscriptServer : IAsyncDisposable
         _run = RunAsync(transcript, _cts.Token);
     }
 
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, TaskCompletionSource<string>> _captures = new();
+
+    /// <summary>
+    /// Completes with the text a named group captured from a <c>P:</c> step, for values the test cannot know in advance,
+    /// such as the port an active-mode client listens on.
+    /// </summary>
+    public Task<string> WaitForCaptureAsync(string name) => CaptureSource(name).Task;
+
+    private TaskCompletionSource<string> CaptureSource(string name) =>
+        _captures.GetOrAdd(name, _ => new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously));
+
     /// <summary>The loopback endpoint the client connects to.</summary>
     public IPEndPoint EndPoint { get; }
 
@@ -139,6 +150,25 @@ public sealed class TranscriptServer : IAsyncDisposable
                         if (line != step.Text)
                         {
                             throw new TranscriptMismatchException($"Step {index}: expected client line '{step.Text}' but received '{line}'.");
+                        }
+
+                        break;
+
+                    case TranscriptStepKind.ClientSendsPattern:
+                        var patternLine = await reader.ReadLineAsync(encoding, ct).ConfigureAwait(false)
+                            ?? throw new TranscriptMismatchException($"Step {index}: expected a client line matching '{step.Text}' but the client disconnected.");
+                        var match = System.Text.RegularExpressions.Regex.Match(patternLine, step.Text, System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+                        if (!match.Success)
+                        {
+                            throw new TranscriptMismatchException($"Step {index}: expected a client line matching '{step.Text}' but received '{patternLine}'.");
+                        }
+
+                        foreach (System.Text.RegularExpressions.Group group in match.Groups)
+                        {
+                            if (!int.TryParse(group.Name, out _) && group.Success)
+                            {
+                                CaptureSource(group.Name).TrySetResult(group.Value);
+                            }
                         }
 
                         break;

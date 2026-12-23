@@ -1,0 +1,7 @@
+# Hand-written in the format Pure-FTPd and ProFTPD use for MLSD. cdir and pdir lines are skipped by the client.
+type=cdir;sizd=4096;modify=20201222063500;UNIX.mode=0755;UNIX.uid=1000;UNIX.gid=1000;unique=801g1; .
+type=pdir;sizd=4096;modify=20201222063500;UNIX.mode=0755;UNIX.uid=0;UNIX.gid=0;unique=801g0; ..
+type=file;size=1234;modify=20200102030405;UNIX.mode=0644;UNIX.uid=1000;UNIX.gid=1000;unique=801g2; seed.bin
+type=dir;sizd=4096;modify=20201222063500;UNIX.mode=0755;unique=801g3; docs
+Type=File;Size=0;Modify=20200229000000.123;Perm=adfrw; MiXeD Case Facts.txt
+type=OS.unix=slink:release-1.2;size=11;modify=20200303120000; latest
