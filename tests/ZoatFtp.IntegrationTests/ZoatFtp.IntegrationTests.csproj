@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="NUnit" />
+    <PackageReference Include="NUnit3TestAdapter" />
+    <PackageReference Include="Testcontainers" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="NUnit.Framework" />
+    <Using Include="ZoatFtp.Ftp" />
+    <ProjectReference Include="../../src/ZoatFtp.Ftp/ZoatFtp.Ftp.csproj" />
+    <ProjectReference Include="../ZoatFtp.TestKit/ZoatFtp.TestKit.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Dockerfiles are built by Testcontainers from the test output directory. -->
+    <None Include="Docker/**" CopyToOutputDirectory="PreserveNewest" LinkBase="Docker" />
+  </ItemGroup>
+</Project>

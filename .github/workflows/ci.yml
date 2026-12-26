@@ -1,0 +1,46 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+
+jobs:
+  unit:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet build -warnaserror
+      - run: dotnet test --filter Category=Unit --no-build
+
+  integration:
+    # Needs Docker with Linux containers, so Linux only. Builds vsftpd, Pure-FTPd and Dante images from tests/ZoatFtp.IntegrationTests/Docker.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet build -warnaserror
+      - run: dotnet test --filter Category=Integration --no-build --logger "trx;LogFileName=integration.trx" --results-directory TestResults
+        env:
+          ZOATFTP_LOG_DIR: ${{ github.workspace }}/TestResults/containers
+      - name: Container logs
+        if: failure()
+        run: |
+          for f in TestResults/containers/*.log; do echo "=== $f"; cat "$f"; done
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-trx
+          path: TestResults
+          if-no-files-found: ignore

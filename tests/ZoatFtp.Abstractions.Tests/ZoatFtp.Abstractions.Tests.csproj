@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="NUnit" />
+    <PackageReference Include="NUnit3TestAdapter" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="NUnit.Framework" />
+    <ProjectReference Include="../../src/ZoatFtp.Abstractions/ZoatFtp.Abstractions.csproj" />
+    <ProjectReference Include="../ZoatFtp.TestKit/ZoatFtp.TestKit.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,5 @@
+# Hand-written in the format IIS FTP uses for LIST.
+01-02-20  03:04AM                 1234 seed.bin
+12-22-20  06:35PM       <DIR>          docs
+12-31-2020  11:59PM       <DIR>          year four digits
+11-05-99  12:00PM              1048576 big file.iso

@@ -1,0 +1,8 @@
+type=cdir;sizd=4096;modify=20261223082125;UNIX.mode=0755;UNIX.uid=1000;UNIX.gid=1000;unique=41g1c38ff; .
+type=file;size=220;modify=20260507203303;UNIX.mode=0644;UNIX.uid=1000;UNIX.gid=1000;unique=41g1c3904; .bash_logout
+type=file;size=1234;modify=20200102030405;UNIX.mode=0644;UNIX.uid=1000;UNIX.gid=1000;unique=41g1c390a; seed.bin
+type=file;size=3526;modify=20260507203303;UNIX.mode=0644;UNIX.uid=1000;UNIX.gid=1000;unique=41g1c3906; .bashrc
+type=file;size=807;modify=20260507203303;UNIX.mode=0644;UNIX.uid=1000;UNIX.gid=1000;unique=41g1c392a; .profile
+type=pdir;sizd=4096;modify=20261223082125;UNIX.mode=0755;UNIX.uid=1000;UNIX.gid=1000;unique=41g1c38ff; ..
+type=dir;sizd=4096;modify=20261223082125;UNIX.mode=0755;UNIX.uid=1000;UNIX.gid=1000;unique=41g1c4b6b; sub dir
+type=file;size=10;modify=20261223082125;UNIX.mode=0644;UNIX.uid=1000;UNIX.gid=1000;unique=41g1c4b6c; with space.txt
